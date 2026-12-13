@@ -4,6 +4,7 @@ Newest first. **Decided** means agreed by the owner. **Proposed** means suggeste
 
 | # | Date | Decision | Status | Why |
 |---|---|---|---|---|
+| D16 | 2026-12-13 | Libraries for the build: **Better Auth** (magic link + device sessions), **Drizzle ORM**, **Neon**, **Nodemailer**, **React Email**, **next-intl**, **decimal.js**, **shadcn/ui**. Details are in [plan.md](plan.md#tech-stack) | Proposed | Each one covers a requirement directly. Better Auth's team now maintains Auth.js and recommends Better Auth for new projects |
 | D15 | 2026-12-13 | Emails go out from my **personal** Gmail | Decided | Reviewers recognize me, and their replies land in my inbox |
 | D14 | 2026-12-13 | **Tax withholdings (retenciones) are not part of the app.** I handle them myself | Decided | Keeps the app simple. The report shows subtotal, IVA and total only |
 | D13 | 2026-12-13 | The exchange rate is fixed on the **day the report is sent** and saved with it. A resend after "changes requested" uses the new day's rate | Proposed | The reviewer approves an exact amount, so it can't change afterwards |

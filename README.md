@@ -4,9 +4,9 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-**Requirements phase. There is no code yet.**
+**The plan is ready. Implementation hasn't started.**
 
-The implementation plan has not been written yet. Once the requirements are settled, it will go in `docs/plan.md` and Claude Code will carry it out.
+To start building, open this repo in Claude Code and ask it to start Phase 0 of `docs/plan.md`. First complete the owner setup checklist at the top of the plan.
 
 ## Documentation
 
@@ -14,11 +14,13 @@ The implementation plan has not been written yet. Once the requirements are sett
 |---|---|
 | [docs/requirements.md](docs/requirements.md) | What the app must do: users, features, flows, rules |
 | [docs/decisions.md](docs/decisions.md) | Decisions made so far, with date and reason |
-| [docs/ideas.md](docs/ideas.md) | Suggested extra features, each to accept, postpone or drop |
-| [docs/open-questions.md](docs/open-questions.md) | Questions that still need an answer before planning |
+| [docs/plan.md](docs/plan.md) | Implementation plan: stack, data model, phases with acceptance criteria |
+| [docs/ideas.md](docs/ideas.md) | Suggested extra features, each accepted, for later or dropped |
+| [docs/open-questions.md](docs/open-questions.md) | Remaining questions, each with the default the plan uses |
+| [CLAUDE.md](CLAUDE.md) | Working rules for Claude Code |
 
 ## How we work on these docs
 
 - When a question gets answered, move it from `open-questions.md` into `decisions.md` and update `requirements.md` if needed.
-- When an idea gets accepted, change its status in `ideas.md` and add it to `requirements.md`.
-- `requirements.md` is the source of truth for the plan. Anything that isn't there won't be built.
+- When an idea gets accepted, change its status in `ideas.md` and add it to `requirements.md` and `plan.md`.
+- `requirements.md` is the source of truth. Anything that isn't there won't be built.

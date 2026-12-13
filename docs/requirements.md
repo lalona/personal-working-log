@@ -32,7 +32,7 @@ I want to log the hours I work for each client and write down what I did, includ
 
 - **Magic link login:** I enter my email and receive a one-time link. Clicking it signs me in, with no password.
 - **Each device stays signed in.** After I log in on a phone or a laptop, that device stays signed in for **90 days**, and the 90 days restart every time I use it **(assumption)**. I only need a new link if I sign out, clear the browser data, or don't use that device for 90 days.
-- **Signed-in devices:** Settings lists every device that's signed in, showing browser, device type and last used date. I can sign out any one of them, or all of them at once.
+- **Signed-in devices:** Settings lists every device that's signed in, showing browser, device type and last used date. I can sign out any one of them, or all the others at once.
 - Login links expire after 15 minutes and work only once.
 
 ### 4.2 Clients

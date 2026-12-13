@@ -16,6 +16,7 @@ Each open question has a suggested default. **The default will be used in the pl
 | Q11 | Should the app show **when the reviewer opened** the link? | Yes, record when the approval link was first opened. No tracking of email opens |
 | Q18 | **Reminder timing:** after how many days, and how many reminders? | One automatic reminder after 3 days |
 | Q19 | **Sign-in length:** 90 days per device, renewed with use, OK? | Yes |
+| Q20 | **Hours per ticket:** if one entry mentions two tickets (for example "ABC-1 and ABC-2", 1 h), how should its time count in the per-ticket summary? | Split evenly (30 min each), so the summary always adds up to the total |
 
 ## Answered
 
