@@ -1,6 +1,6 @@
 # Personal Working Log
 
-A small web app for logging the hours I work for my clients, with a short description of what I did (including Jira ticket references), and sending those hours to each client's reviewer by email so they can **approve them in the platform**. Each email includes the hourly rate and the total amount.
+A small web app, in Spanish, for logging the hours I work for my clients with a short description of what I did (including Jira ticket references). It sends those hours to each client's reviewer by email so they can **approve them in the platform**. My rate is set in USD. The amount is charged in MXN using Banxico's exchange rate for the day, plus 16% IVA.
 
 ## Status
 

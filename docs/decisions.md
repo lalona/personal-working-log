@@ -4,13 +4,20 @@ Newest first. **Decided** means agreed by the owner. **Proposed** means suggeste
 
 | # | Date | Decision | Status | Why |
 |---|---|---|---|---|
-| D6 | 2026-12-13 | The hourly rate and currency are saved on the report when it is sent | Proposed | Changing a client's rate later must never change reports that were already sent or approved |
-| D5 | 2026-12-13 | Email is sent through Resend from a domain I own | Proposed | Works well with Next.js and Vercel. Resend's test sender only delivers to the account owner's own address, so a verified domain is required to email reviewers |
+| D13 | 2026-12-13 | The exchange rate is fixed on the **day the report is sent** and saved with it. A resend after "changes requested" uses the new day's rate | Proposed | The reviewer approves an exact amount, so it can't change afterwards |
+| D12 | 2026-12-13 | The exchange rate comes from **Banxico's FIX** (SIE API, series `SF43718`), with manual entry if the API is down | Proposed | It's Mexico's official USD→MXN rate, it's free, and it doesn't depend on a commercial provider |
+| D11 | 2026-12-13 | Ideas **I1** (hours per ticket), **I5** (reviewer reminder), **I9** (fast entry) and **I12** (reviewer types name) are in v1. The rest are later | Decided | Small features that make the core flow better |
+| D10 | 2026-12-13 | **Rate set in USD, charged in MXN** using the day's exchange rate, plus **16% IVA** | Decided | That's how I bill my clients |
+| D9 | 2026-12-13 | App and emails mainly in **Spanish**, with **Mexican format** (`es-MX`). Email language can be set per client | Decided | Owner and reviewers mainly use Spanish |
+| D8 | 2026-12-13 | Time is entered in **15-minute chunks**, or by **start and end time rounded to the nearest 15 minutes** | Decided | It matches how I track my work |
+| D7 | 2026-12-13 | Owner logs in with a **magic link** by email. **Each device stays signed in** and can be signed out from Settings | Decided | No password to remember, and no need to log in every time |
+| D6 | 2026-12-13 | The hourly rate and IVA % are saved on the report when it is sent | Proposed | Changing a client's rate later must never change reports that were already sent or approved |
+| D5 | 2026-12-13 | Email is sent through **my Gmail account** (SMTP with an app password). ~~Resend with a domain~~ | Decided (replaces the earlier Resend proposal) | I don't have a domain. Gmail is free and needs no domain. Outlook and Hotmail no longer allow app passwords, so Gmail is the only simple option. The sending code stays swappable in case I buy a domain later |
 | D4 | 2026-12-13 | Stack: Next.js (TypeScript) + PostgreSQL, hosted on Vercel | Decided | One language for front end and back end, simple hosting, free tiers are enough for one user |
-| D3 | 2026-12-13 | Several clients, each with its own reviewer, hourly rate, currency and Jira URL. A single owner, with no sign-ups | Decided | I work for more than one client, but the app is only for me |
+| D3 | 2026-12-13 | Several clients, each with its own reviewer, hourly rate and Jira URL. A single owner, with no sign-ups | Decided | I work for more than one client, but the app is only for me |
 | D2 | 2026-12-13 | The reviewer approves or requests changes for the **whole report** from a secret link in the email, with no account | Decided | Simplest for the reviewer. Per-entry approval isn't needed |
 | D1 | 2026-12-13 | Hours are sent in **batches (reports) that I choose**. No email per entry, and no automatic schedule | Decided | One clear email per period is easier for the reviewer, and I control when it goes out |
 
 ## Still open
 
-The Postgres provider (Supabase or Neon), the login method, the time-entry format and the other open points are in [open-questions.md](open-questions.md).
+See [open-questions.md](open-questions.md).
