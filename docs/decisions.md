@@ -4,8 +4,10 @@ Newest first. **Decided** means agreed by the owner. **Proposed** means suggeste
 
 | # | Date | Decision | Status | Why |
 |---|---|---|---|---|
+| D15 | 2026-12-13 | Emails go out from my **personal** Gmail | Decided | Reviewers recognize me, and their replies land in my inbox |
+| D14 | 2026-12-13 | **Tax withholdings (retenciones) are not part of the app.** I handle them myself | Decided | Keeps the app simple. The report shows subtotal, IVA and total only |
 | D13 | 2026-12-13 | The exchange rate is fixed on the **day the report is sent** and saved with it. A resend after "changes requested" uses the new day's rate | Proposed | The reviewer approves an exact amount, so it can't change afterwards |
-| D12 | 2026-12-13 | The exchange rate comes from **Banxico's FIX** (SIE API, series `SF43718`), with manual entry if the API is down | Proposed | It's Mexico's official USD→MXN rate, it's free, and it doesn't depend on a commercial provider |
+| D12 | 2026-12-13 | The exchange rate is the **latest Banxico FIX** available on the send day (SIE API, series `SF43718`), with manual entry if the API is down. It doesn't need to match the DOF rate the SAT uses | Decided | It's Mexico's official USD→MXN rate and it's free. Payment happens in Mexico, so strict SAT rules don't apply here |
 | D11 | 2026-12-13 | Ideas **I1** (hours per ticket), **I5** (reviewer reminder), **I9** (fast entry) and **I12** (reviewer types name) are in v1. The rest are later | Decided | Small features that make the core flow better |
 | D10 | 2026-12-13 | **Rate set in USD, charged in MXN** using the day's exchange rate, plus **16% IVA** | Decided | That's how I bill my clients |
 | D9 | 2026-12-13 | App and emails mainly in **Spanish**, with **Mexican format** (`es-MX`). Email language can be set per client | Decided | Owner and reviewers mainly use Spanish |

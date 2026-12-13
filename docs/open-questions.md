@@ -1,16 +1,13 @@
 # Open questions
 
-These need answers before the implementation plan is written. Each one has a suggested default that will be used unless the owner says otherwise.
+Each open question has a suggested default. **The default will be used in the plan unless the owner says otherwise.**
 
 ## Still open
 
 | # | Question | Suggested default |
 |---|---|---|
-| Q13 | **Which exchange rate exactly?** Banxico sets the FIX each banking day and it's published in the DOF the next banking day. For taxes, the SAT uses the rate published in the DOF **the day before** (which is the FIX of the previous banking day). Should the report use the FIX of the send day, or the DOF rate that your accountant uses? | FIX of the send day. Worth checking with your accountant |
 | Q14 | **When is the exchange rate fixed?** On the day the report is sent, or on the day it's approved? | When sent, so the reviewer approves an exact amount (D13) |
 | Q15 | Should the reviewer see the **USD amounts too**, or only MXN? | Show both: USD rate and subtotal, then the conversion, IVA and total in MXN |
-| Q16 | Do any clients **withhold taxes** (retenciones of ISR or IVA) from your payments? If so, the total should show them. | No withholdings in v1. Check with your accountant |
-| Q17 | Should the app send from your **personal Gmail** or a **separate Gmail** made just for it? | Your personal Gmail, so reviewers recognize you and replies land in your inbox |
 | Q4 | **After the reviewer requests changes**, do you edit and resend the same report as a new revision with a new link? | Yes, as described in requirements §4.10 |
 | Q5 | **Can the reviewer change their mind** after approving? | No. You can reopen the report yourself if needed |
 | Q6 | **Should approval links expire?** | No expiry, but they turn read-only after a decision, and you can cancel a report to disable its link |
@@ -30,3 +27,6 @@ These need answers before the implementation plan is written. Each one has a sug
 | Q7 | Language of the app and emails? | Mainly Spanish, Mexican format (D9) | 2026-12-13 |
 | Q8 | Which currencies? | Rate in USD, charged in MXN at the day's exchange rate, plus 16% IVA (D10) | 2026-12-13 |
 | Q12 | Which ideas go into v1? | I1, I5, I9, I12 (D11) | 2026-12-13 |
+| Q13 | Which exchange rate exactly: Banxico FIX, or the DOF rate the SAT uses? | The latest Banxico FIX on the send day. No need to be strict, since payment happens in Mexico (D12) | 2026-12-13 |
+| Q16 | Do clients withhold taxes (retenciones)? | Not handled in the app. I take care of withholdings myself (D14) | 2026-12-13 |
+| Q17 | Personal Gmail or a separate one? | Personal Gmail (D15) | 2026-12-13 |

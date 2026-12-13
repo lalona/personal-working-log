@@ -84,7 +84,7 @@ Archived clients are hidden from the entry form but keep their history.
 - Before sending, the owner sees a **preview** of exactly what the reviewer will receive, including the exchange rate that will be used.
 - **When a report is sent**, the app:
   1. Saves a **snapshot** of the client's USD rate and IVA %, so changing them later never changes past reports.
-  2. Gets the **FIX exchange rate** from Banxico. It uses the latest FIX available on the send date. On weekends and holidays that's the last banking day's rate **(assumption)**. The value and its date are saved with the report.
+  2. Gets the **FIX exchange rate** from Banxico. It uses the latest FIX available on the send date. On weekends and holidays that's the last banking day's rate. It doesn't need to match the DOF rate the SAT uses (D12). The value and its date are saved with the report.
   3. Calculates and saves the amounts (see 4.5).
   4. Creates a secret, unguessable approval link.
   5. Emails the reviewer (see 4.6).
@@ -114,7 +114,7 @@ Every step is rounded to 2 decimals, in this order:
 
 ### 4.6 Email to the reviewer
 
-- Sent **from my Gmail account** (see the non-functional requirements). Replies come straight to my inbox.
+- Sent **from my personal Gmail account** (see the non-functional requirements). Replies come straight to my inbox.
 - Written in the client's email language, Spanish by default, with Mexican formatting: `$10,511.42 MXN`, `13/12/2026`.
 - **Subject (Spanish):** `Horas para revisión: {Cliente} · {periodo} · {total} h`
 - **Body:**
@@ -204,7 +204,7 @@ sequenceDiagram
 ## 7. Non-functional requirements
 
 - **Stack:** Next.js (TypeScript) and PostgreSQL, hosted on Vercel. See [decisions.md](decisions.md).
-- **Email:** sent through **Gmail SMTP** from my own Gmail address, using a Gmail **app password**. This requires 2-Step Verification on the Google account. The app password is stored as a secret environment variable, never in the code. The email-sending code sits behind one small interface, so we can switch to a provider such as Resend later (for example if I buy a domain) without touching the rest of the app.
+- **Email:** sent through **Gmail SMTP** from my **personal** Gmail address, using a Gmail **app password**. This requires 2-Step Verification on the Google account. The app password is stored as a secret environment variable, never in the code. The email-sending code sits behind one small interface, so we can switch to a provider such as Resend later (for example if I buy a domain) without touching the rest of the app.
 - **Exchange rate:** taken from the **Banxico SIE API**, series `SF43718` (FIX). It needs a free query token from Banxico, also stored as a secret environment variable.
 - **Scheduled job:** a daily job, using Vercel Cron, sends the pending reminders.
 - **Language and format:** the app's interface is in **Spanish**, with Mexican formatting (`es-MX`). All texts live in translation files so that English emails (or an English interface later) are easy to add.
@@ -219,7 +219,7 @@ sequenceDiagram
 ## 8. Out of scope for v1
 
 - Official invoices (CFDI). The report is a statement of hours for approval, not a tax invoice
-- Tax withholdings (retenciones), pending confirmation in [open-questions.md](open-questions.md)
+- Tax withholdings (retenciones). I handle them myself, outside the app (D14)
 - Other users signing up
 - Approving or rejecting individual entries (decided: whole report only)
 - One email per entry, or automatic scheduled sending of reports (decided: manual batches)
