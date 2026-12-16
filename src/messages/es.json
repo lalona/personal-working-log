@@ -140,7 +140,9 @@
       "discard": "Descartar borrador",
       "discardTitle": "¿Descartar este borrador?",
       "discardBody": "El borrador se elimina y sus entradas vuelven a quedar sin enviar.",
-      "discardConfirm": "Descartar"
+      "discardConfirm": "Descartar",
+      "preview": "Vista previa y envío",
+      "previewHint": "Guarda los cambios antes de ver la vista previa."
     },
     "picker": {
       "quickSelect": "Seleccionar",
@@ -163,7 +165,57 @@
       "notDraft": "Este reporte ya se envió y sus entradas ya no se pueden cambiar.",
       "clientNotAvailable": "Ese cliente ya no está disponible (puede estar archivado).",
       "noEntries": "Selecciona al menos una entrada.",
-      "entriesUnavailable": "Algunas entradas ya no están disponibles: se borraron o están en otro reporte. La lista se actualizó."
+      "entriesUnavailable": "Algunas entradas ya no están disponibles: se borraron o están en otro reporte. La lista se actualizó.",
+      "changedSincePreview": "El borrador o los datos del cliente cambiaron desde la vista previa. Revisa los nuevos importes y vuelve a enviar.",
+      "notPending": "Este reporte ya no está pendiente.",
+      "fxUnavailable": "Banxico dejó de responder. Escribe el tipo de cambio a mano.",
+      "fxChanged": "Banxico publicó un tipo de cambio nuevo. Revisa los importes y vuelve a enviar.",
+      "invalidFx": "El tipo de cambio no es válido."
+    },
+    "send": {
+      "title": "Vista previa",
+      "backToDraft": "Borrador",
+      "to": "Para {name} · {email}",
+      "fxBanxico": "Tipo de cambio FIX del {date}: {rate}",
+      "fxManual": "Tipo de cambio capturado a mano: {rate}",
+      "fxDownTitle": "No se pudo obtener el tipo de cambio de Banxico",
+      "fxDownBody": "Escribe el tipo de cambio FIX de hoy (pesos por dólar, hasta 4 decimales). El reporte indicará que se capturó a mano.",
+      "fxLabel": "Tipo de cambio (MXN por USD)",
+      "fxApply": "Calcular",
+      "fxInvalid": "Escribe un número mayor a 0 con hasta 4 decimales, por ejemplo 18.4930.",
+      "amounts": "Importe",
+      "emailTitle": "Correo que recibirá el revisor",
+      "subject": "Asunto: {subject}",
+      "frameTitle": "Vista previa del correo",
+      "noEntries": "Este borrador no tiene entradas. Agrega entradas antes de enviarlo.",
+      "archivedClient": "Este cliente está archivado. Desarchívalo para enviar el reporte.",
+      "send": "Enviar reporte",
+      "confirmTitle": "¿Enviar el reporte?",
+      "confirmBody": "Se enviará a {name} ({email}) por {total}. Las entradas quedarán bloqueadas hasta que responda.",
+      "confirm": "Enviar",
+      "sending": "Enviando…"
+    },
+    "breakdown": {
+      "hours": "Horas",
+      "rate": "Tarifa por hora",
+      "subtotalUsd": "Subtotal USD",
+      "fx": "Tipo de cambio FIX del {date}",
+      "fxManual": "Tipo de cambio del {date} (a mano)",
+      "subtotalMxn": "Subtotal MXN",
+      "iva": "IVA {percent}",
+      "total": "Total"
+    },
+    "detail": {
+      "sentTo": "Enviado a {name} ({email}) el {date}",
+      "revision": "Versión {number}",
+      "emailFailedTitle": "El correo no se envió",
+      "emailFailedBody": "El reporte quedó registrado, pero el correo no salió. Revisa la conexión y vuelve a intentarlo.",
+      "retry": "Reintentar envío",
+      "retrying": "Enviando…",
+      "retried": "Correo enviado.",
+      "retryFailed": "El correo volvió a fallar. Inténtalo más tarde.",
+      "entriesTitle": "Entradas enviadas",
+      "amountsTitle": "Importe"
     }
   },
   "clients": {

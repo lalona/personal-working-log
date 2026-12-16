@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, SendIcon } from "lucide-react";
 import { DescriptionText } from "@/components/description-text";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,7 +19,9 @@ import { getSettings } from "@/server/settings";
 import { saveDraftEntriesAction } from "../actions";
 import { EntryPicker } from "../entry-picker";
 import { REPORT_STATUS_STYLES } from "../report-status";
+import { TotalsBreakdown } from "../totals-breakdown";
 import { DiscardDraftButton } from "./discard-draft-button";
+import { RetryEmailButton } from "./retry-email-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports");
@@ -85,12 +87,22 @@ async function Draft({ report }: { report: ReportDetail }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <ReportHeader report={report} />
-        <DiscardDraftButton reportId={report.id} />
+        <div className="flex flex-wrap gap-2">
+          <DiscardDraftButton reportId={report.id} />
+          {report.entries.length > 0 && (
+            <Link href={`/reportes/${report.id}/enviar`} className={buttonVariants()}>
+              <SendIcon aria-hidden />
+              {t("preview")}
+            </Link>
+          )}
+        </div>
       </div>
       {report.client.archived && (
         <p className="rounded-lg border bg-muted/40 p-4 text-sm">{t("archivedClient")}</p>
       )}
-      <p className="text-sm text-muted-foreground">{t("intro")}</p>
+      <p className="text-sm text-muted-foreground">
+        {t("intro")} {t("previewHint")}
+      </p>
       {entries.length === 0 ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">{t("empty")}</p>
       ) : (
@@ -109,26 +121,87 @@ async function Draft({ report }: { report: ReportDetail }) {
   );
 }
 
-/** Sent, approved, changed or cancelled reports: what they hold. */
+/** Sent, approved, changed or cancelled reports: what was sent, from the saved snapshot. */
 async function ReportSummary({ report }: { report: ReportDetail }) {
+  const [t, settings] = await Promise.all([getTranslations("reports.detail"), getSettings()]);
+  const revision = report.revision;
+  if (!revision) notFound();
+  const minutes = revision.totalMinutes;
+
   return (
     <div className="space-y-6">
-      <ReportHeader report={report} />
-      <ul className="divide-y rounded-lg border">
-        {report.entries.map((entry) => (
-          <li key={entry.id} className="space-y-1 p-4">
-            <p className="text-sm tabular-nums">
-              <span className="font-semibold">{formatDuration(entry.minutes)}</span>
-              <span className="text-muted-foreground"> · {formatDate(entry.workDate, "es")}</span>
-            </p>
-            <DescriptionText
-              text={entry.description}
-              jiraBaseUrl={report.client.jiraBaseUrl}
-              className="text-sm"
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{revision.clientName}</h1>
+          <Badge className={cn("border-transparent", REPORT_STATUS_STYLES[report.status])}>
+            {(await getTranslations("reports"))(`status.${report.status}`)}
+          </Badge>
+          {revision.revision > 1 && (
+            <span className="text-sm text-muted-foreground">
+              {t("revision", { number: revision.revision })}
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {formatDate(revision.periodStart, "es")} – {formatDate(revision.periodEnd, "es")} ·{" "}
+          {formatDuration(minutes)} ({toDecimalHours(minutes)} h)
+        </p>
+        <p className="text-sm break-all text-muted-foreground">
+          {t("sentTo", {
+            name: revision.reviewerName,
+            email: revision.reviewerEmail,
+            date: formatDate(todayIn(settings.timezone, revision.sentAt), "es"),
+          })}
+        </p>
+      </div>
+
+      {report.status === "sent" && !revision.emailSentOk && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4"
+        >
+          <div className="space-y-1 text-sm">
+            <p className="font-medium text-destructive">{t("emailFailedTitle")}</p>
+            <p>{t("emailFailedBody")}</p>
+          </div>
+          <RetryEmailButton reportId={report.id} />
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <h2 className="font-medium">{t("amountsTitle")}</h2>
+        <TotalsBreakdown
+          totals={{
+            hours: toDecimalHours(minutes),
+            subtotalUsd: revision.subtotalUsd,
+            subtotalMxn: revision.subtotalMxn,
+            ivaMxn: revision.ivaMxn,
+            totalMxn: revision.totalMxn,
+          }}
+          rateUsd={revision.rateUsd}
+          ivaPercent={revision.ivaPercent}
+          fx={{ rate: revision.fxRate, date: revision.fxDate, source: revision.fxSource }}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="font-medium">{t("entriesTitle")}</h2>
+        <ul className="divide-y rounded-lg border">
+          {revision.items.map((item, index) => (
+            <li key={index} className="space-y-1 p-4">
+              <p className="text-sm tabular-nums">
+                <span className="font-semibold">{formatDuration(item.minutes)}</span>
+                <span className="text-muted-foreground"> · {formatDate(item.workDate, "es")}</span>
+              </p>
+              <DescriptionText
+                text={item.description}
+                jiraBaseUrl={revision.jiraBaseUrl}
+                className="text-sm"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

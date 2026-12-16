@@ -10,7 +10,12 @@ import {
   setDraftEntries,
   type ReportErrorCode,
 } from "@/server/reports";
+import { todayIn } from "@/domain/dates";
+import { parseManualFxRate } from "@/domain/fx-rate";
+import { FxUnavailableError, getLatestUsdMxn } from "@/lib/fx";
+import { retryReportEmail, sendReport, type SendFx } from "@/server/report-send";
 import { requireOwnerSession } from "@/server/session";
+import { getSettings } from "@/server/settings";
 
 export type DraftFormState = {
   error?: ReportErrorCode;
@@ -86,4 +91,75 @@ export async function discardDraftAction(reportId: string): Promise<{ error?: Re
     throw error;
   }
   redirect("/reportes");
+}
+
+/** Why a send was refused: a report rule, or a problem with the exchange rate. */
+export type SendErrorCode =
+  | ReportErrorCode
+  /** Banxico stopped answering since the preview: type the rate by hand. */
+  | "fxUnavailable"
+  /** Banxico published a new rate since the preview: check the new amounts. */
+  | "fxChanged"
+  /** The rate typed by hand isn't valid. */
+  | "invalidFx";
+
+export type SendFormState = { error?: SendErrorCode };
+
+/**
+ * The rate to send with. Banxico's is fetched again and must match the one previewed, so
+ * the reviewer gets exactly the amounts the owner saw. A typed rate is dated today.
+ */
+async function resolveFx(formData: FormData): Promise<SendFx | SendErrorCode> {
+  const rate = String(formData.get("fxRate") ?? "");
+  if (formData.get("fxSource") === "manual") {
+    const parsed = parseManualFxRate(rate);
+    if (!parsed) return "invalidFx";
+    const { timezone } = await getSettings();
+    return { rate: parsed, date: todayIn(timezone, new Date()), source: "manual" };
+  }
+  try {
+    const quote = await getLatestUsdMxn();
+    if (quote.rate !== rate || quote.date !== formData.get("fxDate")) return "fxChanged";
+    return { ...quote, source: "banxico" };
+  } catch (error) {
+    if (error instanceof FxUnavailableError) return "fxUnavailable";
+    throw error;
+  }
+}
+
+/** Sends the draft to the reviewer, then opens the report (which shows if the email failed). */
+export async function sendReportAction(_previous: SendFormState, formData: FormData): Promise<SendFormState> {
+  await requireOwnerSession();
+  const reportId = id.safeParse(formData.get("reportId"));
+  if (!reportId.success) return { error: "notFound" };
+  const fx = await resolveFx(formData);
+  if (typeof fx === "string") {
+    refresh();
+    return { error: fx };
+  }
+
+  try {
+    await sendReport({ reportId: reportId.data, fingerprint: String(formData.get("fingerprint") ?? ""), fx });
+  } catch (error) {
+    if (error instanceof ReportError) return refused(error);
+    throw error;
+  }
+  redirect(`/reportes/${reportId.data}`);
+}
+
+/** "Reintentar envío" for a pending report whose email failed. */
+export async function retryReportEmailAction(
+  reportId: string,
+): Promise<{ error?: ReportErrorCode; sent?: boolean }> {
+  await requireOwnerSession();
+  const parsed = id.safeParse(reportId);
+  if (!parsed.success) return { error: "notFound" };
+  try {
+    const result = await retryReportEmail(parsed.data);
+    refresh();
+    return { sent: result.status === "sent" };
+  } catch (error) {
+    if (error instanceof ReportError) return refused(error);
+    throw error;
+  }
 }
