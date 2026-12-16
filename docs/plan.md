@@ -39,11 +39,22 @@ These come from [open-questions.md](open-questions.md). The owner can still chan
 
 Only the owner can do these. Each one is needed by the phase in brackets.
 
-- [ ] **Google account:** turn on 2-Step Verification, then create an **app password** named `personal-working-log`. Keep the 16 characters for `GMAIL_APP_PASSWORD`. *(Phase 6)*
-- [ ] **Banxico token:** request a free query token at <https://www.banxico.org.mx/SieAPIRest/service/v1/token>, for `BANXICO_TOKEN`. *(Phase 7)*
-- [ ] **Neon:** create a free account and a project named `personal-working-log`, then copy the **pooled** connection string. *(Phase 13)*
-- [ ] **Vercel:** create a free (Hobby) account and connect it to GitHub. *(Phase 13)*
-- [ ] **Docker Desktop**, or another Docker engine, on the computer where Claude Code runs, for the local database and email catcher. *(Phase 0)*
+- [x] **Google account:** turn on 2-Step Verification, then create an **app password** named `personal-working-log`. Keep the 16 characters for `GMAIL_APP_PASSWORD`. *(Phase 6)*
+- [x] **Banxico token:** request a free query token at <https://www.banxico.org.mx/SieAPIRest/service/v1/token>, for `BANXICO_TOKEN`. *(Phase 7)*
+- [x] **Neon:** free account and project created ("Just Postgres", no extra Neon features). Project `twilight-dust-72806791`, organization `org-royal-sunset-25395637`. *(Phase 13)*
+- [x] **Vercel:** free (Hobby) account created, user `sebastianxiro-1220`. *(Phase 13)*
+- [x] **Docker Desktop** installed on the owner's Windows laptop (WSL 2). *(Phase 0)*
+
+The owner keeps the secrets (Gmail app password, Banxico token). Claude Code asks for them when a phase needs them and writes them only to the local `.env`, which is never committed.
+
+### Agent setup prompts from Neon and Vercel
+
+Run these **in Claude Code on the owner's laptop**, not in a cloud session, because both need a browser sign-in by the owner.
+
+- **Vercel** (any time, ideally before Phase 13): *"Set up Vercel for me. Fetch https://vercel.com/get-started.md?user=sebastianxiro-1220 and follow it."* This installs the Vercel CLI, signs in, and connects Vercel's tools to Claude Code. It doesn't create or deploy a project.
+- **Neon** (at the start of Phase 13, from the repo root): *"Set up Neon for this app by following https://neon.com/get-started/prompt.md. Link it to my Neon project twilight-dust-72806791 in organization org-royal-sunset-25395637. Use your own agent id."*
+  - ⚠️ `neon init` writes the **production** database credentials into `.env`. Local development must keep using the Docker database, so afterwards move the Neon URL out of `DATABASE_URL` in `.env` (into Vercel's environment variables, or a variable used only for running production migrations). Restore the local Docker URL, and confirm with the owner before running anything against production.
+  - It may also add a `neon.ts` file and `@neon/*` packages. Keep them only if they don't conflict with `src/env.ts` and the Drizzle setup. Otherwise run it with `--no-config`.
 
 ---
 
@@ -379,8 +390,8 @@ Everything here is pure TypeScript with no I/O, and has full unit tests.
 
 ### Phase 13: Production deployment (S)
 
-- [ ] Neon: create the production database and run migrations against it (document the command in the README)
-- [ ] Vercel: import the repo, set every environment variable for production, and set `APP_URL` to the production URL (the free `*.vercel.app` address is fine)
+- [ ] Neon: run the Neon agent setup prompt (see "Agent setup prompts" at the top), keep local `.env` on Docker, then run migrations against production after confirming with the owner (document the command in the README)
+- [ ] Vercel: run the Vercel agent setup prompt if not done yet, then import the repo, set every environment variable for production, and set `APP_URL` to the production URL (the free `*.vercel.app` address is fine)
 - [ ] Create the owner user in production with `pnpm owner:create`
 - [ ] Check that the cron job appears in the Vercel dashboard
 - [ ] **Smoke test with the owner:** log in on phone and laptop, create a real client using a second email you own as the reviewer, log entries, send a report, check that the email arrives from your Gmail with the real Banxico FIX, approve it, and check that your notification arrives
