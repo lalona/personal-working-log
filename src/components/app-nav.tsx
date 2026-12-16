@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { ClockIcon, FileTextIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NewEntryButton, NewEntryFab } from "./new-entry";
 
 type NavKey = "hours" | "reports" | "clients" | "settings";
 type Variant = "top" | "bottom";
@@ -80,22 +81,26 @@ export function TopNav() {
         <nav aria-label={t("label")} className="flex gap-1">
           <Links variant="top" />
         </nav>
+        <NewEntryButton className="ml-auto" />
       </div>
     </header>
   );
 }
 
-/** Bottom tab bar, shown below the `md` breakpoint. */
+/** Bottom tab bar, shown below the `md` breakpoint, with the floating "Nueva entrada". */
 export function BottomNav() {
   const t = useTranslations("nav");
   return (
-    <nav
-      aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
-    >
-      <ul className="grid grid-cols-4">
-        <Links variant="bottom" />
-      </ul>
-    </nav>
+    <>
+      <NewEntryFab />
+      <nav
+        aria-label={t("label")}
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="grid grid-cols-4">
+          <Links variant="bottom" />
+        </ul>
+      </nav>
+    </>
   );
 }

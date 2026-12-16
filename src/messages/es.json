@@ -13,6 +13,13 @@
   "hours": {
     "title": "Horas",
     "new": "Nueva entrada",
+    "newShortcut": "Atajo de teclado: N",
+    "duplicate": "Duplicar",
+    "duplicateYesterday": "Duplicar ayer ({count})",
+    "duplicateYesterdayTitle": "¿Duplicar las entradas de ayer?",
+    "duplicateYesterdayBody": "{count, plural, one {Se copiará # entrada} other {Se copiarán # entradas}} de ayer a hoy, sin enviar. Las de clientes archivados no se copian.",
+    "duplicatedYesterday": "{count, plural, one {Se copió # entrada a hoy.} other {Se copiaron # entradas a hoy.}}",
+    "nothingYesterday": "No había entradas de ayer para copiar.",
     "rangeTotal": "{from} – {to} · {count, plural, =0 {sin entradas} one {# entrada} other {# entradas}} · Total {duration} ({hours}\u00a0h)",
     "empty": "Aún no has registrado horas en los últimos 30 días.",
     "emptyFiltered": "No hay entradas con estos filtros.",
@@ -52,6 +59,7 @@
     "form": {
       "newTitle": "Nueva entrada",
       "editTitle": "Editar entrada",
+      "duplicateTitle": "Duplicar entrada",
       "client": "Cliente",
       "date": "Fecha",
       "mode": "Forma de registrar el tiempo",
@@ -67,7 +75,8 @@
       "preview": "Tiempo exacto: {exact} → se registrará {rounded}",
       "description": "Descripción",
       "descriptionPlaceholder": "¿Qué hiciste? Puedes mencionar tickets como ABC-123.",
-      "jiraKeys": "Tickets detectados"
+      "jiraKeys": "Tickets detectados",
+      "suggestions": "Sugerencias"
     },
     "errors": {
       "notFound": "Esta entrada ya no existe.",

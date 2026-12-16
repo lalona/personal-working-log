@@ -18,7 +18,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <TopNav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:px-6 md:pb-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-40 md:px-6 md:pb-10">
         {/* The navigation is static; the session check streams in behind this boundary. */}
         <Suspense>
           <OwnerOnly>{children}</OwnerOnly>

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { EntryForm } from "./entry-form";
+import type { DescriptionSuggestion } from "@/server/entries";
 import type { ClientOption, EntryView } from "./types";
 
 /** The entry form in a dialog on desktop and a bottom sheet on phones. */
@@ -12,20 +13,24 @@ export function EntryEditor({
   open,
   onOpenChange,
   onSaved,
+  formKey,
   ...formProps
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
+  /** Changes on every opening, so the form starts fresh (and keeps its content while closing). */
+  formKey: string;
   clients: ClientOption[];
   entry: EntryView | null;
+  template: EntryView | null;
+  suggestions: DescriptionSuggestion[];
   today: string;
 }) {
   const t = useTranslations("hours.form");
   const desktop = useMediaQuery("(min-width: 768px)");
-  const title = formProps.entry ? t("editTitle") : t("newTitle");
-  // A new key per opening resets the form state.
-  const form = <EntryForm key={formProps.entry?.id ?? "new"} {...formProps} onSaved={onSaved} />;
+  const title = formProps.entry ? t("editTitle") : formProps.template ? t("duplicateTitle") : t("newTitle");
+  const form = <EntryForm key={formKey} {...formProps} onSaved={onSaved} />;
 
   if (desktop) {
     return (
@@ -34,7 +39,7 @@ export function EntryEditor({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          {open && form}
+          {form}
         </DialogContent>
       </Dialog>
     );
@@ -45,7 +50,7 @@ export function EntryEditor({
         <SheetHeader className="pb-0">
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{open && form}</div>
+        <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{form}</div>
       </SheetContent>
     </Sheet>
   );

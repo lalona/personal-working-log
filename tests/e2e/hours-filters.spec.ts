@@ -14,32 +14,42 @@ async function addEntry(page: Page, client: string, date: string, step: string, 
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
-/** Deletes every entry listed on the page (an earlier failed run may have left some). */
-async function deleteListed(page: Page) {
-  // The list streams in: wait for it before counting.
-  await expect(page.getByRole("button", { name: "Nueva entrada" })).toBeVisible();
+/**
+ * Deletes every entry in the list, until the summary for `range` says "sin entradas".
+ * The summary only appears once the list has streamed in, and changes after each delete.
+ */
+async function deleteListed(page: Page, range: string) {
+  const summary = page.getByText(`${range} · `);
+  await expect(summary).toBeVisible();
   const rows = page
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name: "Acciones de la entrada" }) });
-  while ((await rows.count()) > 0) {
-    const count = await rows.count();
+  let text = await summary.textContent();
+  while (!text?.includes("sin entradas")) {
     await rows.first().getByRole("button", { name: "Acciones de la entrada" }).click();
     await page.getByRole("menuitem", { name: "Eliminar" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
-    await expect(rows).toHaveCount(count - 1);
+    await expect(summary).not.toHaveText(text ?? "");
+    text = await summary.textContent();
   }
 }
 
-/** The filters fold behind a button on phones. */
-async function filtersForm(page: Page) {
+/** The filters fold behind a button on phones: open it unless it's open already. */
+async function filtersForm(page: Page, isMobile: boolean) {
   const form = page.getByRole("form", { name: "Filtros" });
-  await expect(page.getByRole("button", { name: "Nueva entrada" })).toBeVisible();
-  if (!(await form.isVisible())) await page.getByRole("button", { name: /^Filtros/ }).click();
+  if (isMobile) {
+    const toggle = page.getByRole("button", { name: /^Filtros/ });
+    // Retried: a click before the page is interactive does nothing.
+    await expect(async () => {
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+      await expect(form).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+  }
   await expect(form).toBeVisible();
   return form;
 }
 
-test("filter by client, range and status, kept in the URL", async ({ page }, testInfo) => {
+test("filter by client, range and status, kept in the URL", async ({ page, isMobile }, testInfo) => {
   const day = DAYS[testInfo.project.name]!;
   const [year, month, dayOfMonth] = day.split("-");
   const shown = `${dayOfMonth}/${month}/${year}`;
@@ -48,8 +58,7 @@ test("filter by client, range and status, kept in the URL", async ({ page }, tes
 
   // A one-day range, set through the URL.
   await page.goto(`/horas?from=${day}&to=${day}`);
-  await expect(page.getByText(`${shown} – ${shown}`)).toBeVisible();
-  await deleteListed(page);
+  await deleteListed(page, `${shown} – ${shown}`);
   await addEntry(page, "Globex", day, "+1 h", globex);
   await addEntry(page, "Acme Corp", day, "+15 min", acme);
   await expect(
@@ -57,7 +66,7 @@ test("filter by client, range and status, kept in the URL", async ({ page }, tes
   ).toBeVisible();
 
   // Client filter.
-  let form = await filtersForm(page);
+  let form = await filtersForm(page, isMobile);
   await expect(form.getByLabel("Desde")).toHaveValue(day);
   await form.getByLabel("Cliente").selectOption({ label: "Globex" });
   await form.getByRole("button", { name: "Aplicar" }).click();
@@ -67,13 +76,13 @@ test("filter by client, range and status, kept in the URL", async ({ page }, tes
   await expect(page.getByRole("listitem").filter({ hasText: acme })).toHaveCount(0);
 
   // Status filter on top; the filters survive a reload.
-  form = await filtersForm(page);
+  form = await filtersForm(page, isMobile);
   await form.getByLabel("Estado").selectOption({ label: "Pendiente" });
   await form.getByRole("button", { name: "Aplicar" }).click();
   await expect(page).toHaveURL(/status=pending/);
   await expect(page.getByText("No hay entradas con estos filtros.")).toBeVisible();
   await page.reload();
-  form = await filtersForm(page);
+  form = await filtersForm(page, isMobile);
   await expect(form.getByLabel("Estado")).toHaveValue("pending");
   await expect(form.getByLabel("Cliente")).not.toHaveValue("");
 
@@ -84,6 +93,5 @@ test("filter by client, range and status, kept in the URL", async ({ page }, tes
 
   // Clean up.
   await page.goto(`/horas?from=${day}&to=${day}`);
-  await deleteListed(page);
-  await expect(page.getByText(`${shown} – ${shown} · sin entradas`)).toBeVisible();
+  await deleteListed(page, `${shown} – ${shown}`);
 });
