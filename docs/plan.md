@@ -345,10 +345,10 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
   1. In a transaction: check that the entries still belong to this draft and to the client. Create revision N+1 with every snapshot, the FX value and source, totals from `calculateTotals`, items and token. Set the report to `sent` and `current_revision = N+1`
   2. After the commit, send the email and record `email_sent_ok`
   3. If the email fails, the report detail shows **"El correo no se envió"** with a **Reintentar envío** button
-- [ ] **Report detail:** status, totals breakdown, entries, timeline (sent, opened, reminders, decision), email log. Actions:
+- [x] **Report detail:** status, totals breakdown, entries, timeline (sent, opened, reminders, decision), email log. Actions:
   - **Reenviar correo / Enviar recordatorio** (pending only): same link, logged
   - **Cancelar reporte** (pending only, with confirmation): report and revision `cancelled`, entries unlinked
-  - **Ver como revisor**: opens `/r/[token]` in owner preview mode (see Phase 9)
+  - **Ver como revisor**: opens `/r/[token]` in owner preview mode (see Phase 9). *The link is added with that page in Phase 9*
 
 **Acceptance:**
 - An integration test sends a report and checks the stored totals against the §4.5 example

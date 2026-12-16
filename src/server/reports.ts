@@ -191,6 +191,8 @@ export type ReportDetail = {
   status: ReportStatus;
   currentRevision: number;
   createdAt: Date;
+  /** Last change; for a cancelled report, when it was cancelled (nothing changes after). */
+  updatedAt: Date;
   client: { id: string; name: string; jiraBaseUrl: string | null; archived: boolean };
   /** The entries linked to the report now, oldest first. */
   entries: ReportEntry[];
@@ -232,6 +234,7 @@ export async function getReport(id: string): Promise<ReportDetail | null> {
       status: reports.status,
       currentRevision: reports.currentRevision,
       createdAt: reports.createdAt,
+      updatedAt: reports.updatedAt,
       clientId: clients.id,
       clientName: clients.name,
       jiraBaseUrl: clients.jiraBaseUrl,
@@ -253,6 +256,7 @@ export async function getReport(id: string): Promise<ReportDetail | null> {
     status: row.status,
     currentRevision: row.currentRevision,
     createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
     client: {
       id: row.clientId,
       name: row.clientName,

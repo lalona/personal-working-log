@@ -215,7 +215,44 @@
       "retried": "Correo enviado.",
       "retryFailed": "El correo volvió a fallar. Inténtalo más tarde.",
       "entriesTitle": "Entradas enviadas",
-      "amountsTitle": "Importe"
+      "amountsTitle": "Importe",
+      "actions": "Acciones del reporte",
+      "resend": "Reenviar correo",
+      "resent": "Correo reenviado.",
+      "remind": "Enviar recordatorio",
+      "reminded": "Recordatorio enviado.",
+      "sendFailed": "El correo no se envió. Inténtalo más tarde.",
+      "cancel": "Cancelar reporte",
+      "cancelTitle": "¿Cancelar este reporte?",
+      "cancelBody": "El enlace del revisor dejará de funcionar y las entradas volverán a quedar sin enviar. Esto no se puede deshacer.",
+      "cancelKeep": "No, mantenerlo",
+      "cancelConfirm": "Sí, cancelar",
+      "cancelled": "Reporte cancelado. Sus entradas quedaron sin enviar.",
+      "remindersSent": "{count, plural, one {# recordatorio enviado} other {# recordatorios enviados}}",
+      "timelineTitle": "Historial",
+      "timeline": {
+        "sent": "Enviado al revisor",
+        "resent": "Correo reenviado",
+        "opened": "El revisor abrió el enlace",
+        "reminder": "Recordatorio enviado",
+        "approved": "Aprobado por {name}",
+        "changes_requested": "{name} pidió cambios",
+        "cancelled": "Reporte cancelado",
+        "unknownName": "el revisor",
+        "revision": "Versión {number}"
+      },
+      "emailsTitle": "Correos",
+      "emailKinds": {
+        "report": "Reporte",
+        "reminder": "Recordatorio",
+        "owner_decision": "Aviso de decisión",
+        "magic_link": "Enlace de acceso"
+      },
+      "emailStatus": {
+        "sent": "Enviado",
+        "failed": "Falló"
+      },
+      "emailTo": "Para {to}"
     }
   },
   "clients": {

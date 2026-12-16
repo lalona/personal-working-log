@@ -140,12 +140,36 @@ test("preview and send a report", async ({ page }, testInfo) => {
   await expect(page.getByText("El correo no se envió")).toHaveCount(0);
   await expect(page.getByText("$858.08 MXN").filter({ visible: true })).toBeVisible();
 
+  // Resend and remind: both show in the timeline and the email log.
+  const actions = page.getByRole("group", { name: "Acciones del reporte" });
+  await actions.getByRole("button", { name: "Reenviar correo" }).click();
+  await expect(page.getByText("Correo reenviado.", { exact: true })).toBeVisible();
+  await actions.getByRole("button", { name: "Enviar recordatorio" }).click();
+  await expect(page.getByText("Recordatorio enviado.", { exact: true })).toBeVisible();
+  const timeline = page.getByRole("region", { name: "Historial" });
+  await expect(timeline).toContainText("Enviado al revisor");
+  await expect(timeline).toContainText("Correo reenviado");
+  await expect(timeline).toContainText("Recordatorio enviado");
+  await expect(page.getByText("1 recordatorio enviado", { exact: false })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Correos" }).getByRole("listitem")).toHaveCount(3);
+
   // Its entry is locked on /horas.
   await page.goto("/horas");
   const row = page.getByRole("listitem").filter({ hasText: `Envío ACME-7 ${id}` });
   await expect(row).toContainText("Pendiente");
 
-  // The report stays pending (cancelling comes with the report detail); archive the client.
+  // Cancel: the report is cancelled and the entry is unsent again.
+  await page.goto(reportUrl);
+  await page.getByRole("button", { name: "Cancelar reporte" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sí, cancelar" }).click();
+  await expect(page.getByText("Cancelado", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Historial" })).toContainText("Reporte cancelado");
+  await expect(page.getByRole("group", { name: "Acciones del reporte" })).toHaveCount(0);
+  await page.goto("/horas");
+  await expect(page.getByRole("listitem").filter({ hasText: `Envío ACME-7 ${id}` })).toContainText(
+    "Sin enviar",
+  );
+
   await page.goto("/clientes");
   await page
     .getByRole("listitem")
