@@ -337,9 +337,9 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 8: Reports, from creation to sending (L)
 
-- [ ] **`/reportes`:** list with status badge, client, period, hours, total MXN, sent date and decision date. Filter by status and client
-- [ ] **New report:** pick a client to see its unsent entries (all checked by default), with quick ranges (*esta semana*, *semana pasada*, *este mes*, *mes pasado*, custom). Saving creates a **draft** and links the entries
-- [ ] **Draft:** add or remove entries, or discard (which unlinks the entries)
+- [x] **`/reportes`:** list with status badge, client, period, hours, total MXN, sent date and decision date. Filter by status and client
+- [x] **New report:** pick a client to see its unsent entries (all checked by default), with quick ranges (*esta semana*, *semana pasada*, *este mes*, *mes pasado*, custom). Saving creates a **draft** and links the entries
+- [x] **Draft:** add or remove entries, or discard (which unlinks the entries)
 - [ ] **Preview:** renders the real `ReportEmail` with live totals and the current FIX (*Tipo de cambio FIX del 11/12/2026: 18.4930*). If FX fails, show a required manual rate field (4 decimals)
 - [ ] **Send** (server action):
   1. In a transaction: check that the entries still belong to this draft and to the client. Create revision N+1 with every snapshot, the FX value and source, totals from `calculateTotals`, items and token. Set the report to `sent` and `current_revision = N+1`

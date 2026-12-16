@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-Phases 0–7 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate). See the plan for what's next.
+Phases 0–7 of `docs/plan.md` are done, plus the first part of Phase 8 (report drafts) (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate). See the plan for what's next.
 
 ## Run locally
 
