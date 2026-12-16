@@ -31,7 +31,7 @@ These come from [open-questions.md](open-questions.md). The owner can still chan
 | Link opened tracking | Record the first time the approval link is opened (not counting the owner) |
 | Reminders | One automatic reminder after 3 days |
 | Sign-in length | 90 days per device, renewed with use |
-| Hours per ticket when an entry mentions several tickets | The entry's time is split evenly between its tickets (Q20) |
+| Hours per ticket when an entry mentions several tickets | The entry's time is split evenly between its tickets, in whole minutes (D17) |
 
 ---
 
@@ -246,12 +246,12 @@ Everything here is pure TypeScript with no I/O, and has full unit tests.
 
 ### Phase 2: Database (M)
 
-- [ ] Drizzle schema for every table in the data model (Better Auth tables generated with its CLI)
-- [ ] CHECK constraints: minutes, rate > 0, IVA between 0 and 100
-- [ ] First migration, plus `db:migrate` working on an empty database
-- [ ] `db/client.ts`: a single Postgres driver that works both locally and with Neon's pooled URL
-- [ ] `db/seed.ts` (dev only): settings row, 2 clients (one with a Jira URL, one without), about 20 entries over the last 2 weeks
-- [ ] Integration test helper: separate test database, migrate once, truncate between tests
+- [x] Drizzle schema for every table in the data model (Better Auth tables generated with its CLI)
+- [x] CHECK constraints: minutes, rate > 0, IVA between 0 and 100
+- [x] First migration, plus `db:migrate` working on an empty database
+- [x] `db/client.ts`: a single Postgres driver that works both locally and with Neon's pooled URL
+- [x] `db/seed.ts` (dev only): settings row, 2 clients (one with a Jira URL, one without), about 20 entries over the last 2 weeks
+- [x] Integration test helper: separate test database, migrate once, truncate between tests
 
 **Acceptance:** a fresh `db:migrate` + `db:seed` works. Inserting 10 minutes or 20 minutes fails at the database level.
 
