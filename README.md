@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-Phases 0–5 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours). See the plan for what's next.
+Phases 0–6 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email). See the plan for what's next.
 
 ## Run locally
 
@@ -19,7 +19,9 @@ pnpm db:seed             # dev data, plus the owner user for OWNER_EMAIL
 pnpm dev                 # http://localhost:3000
 ```
 
-To log in, enter `OWNER_EMAIL` at `/login`. Until email sending arrives (Phase 6), the login link is printed in the `pnpm dev` terminal. Against a database without the seed (production), create the owner once with `pnpm owner:create`.
+To log in, enter `OWNER_EMAIL` at `/login`. Where the login link goes depends on `MAIL_TRANSPORT`: Mailpit at http://localhost:8025 (`mailpit`), your inbox through Gmail (`smtp`), or the `pnpm dev` terminal (`console`). Against a database without the seed (production), create the owner once with `pnpm owner:create`.
+
+Emails: every template with sample data is at http://localhost:3000/dev/emails while `pnpm dev` runs. `pnpm email:test` sends them all to `OWNER_EMAIL` through the configured transport, to check them in a real inbox.
 
 Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
 

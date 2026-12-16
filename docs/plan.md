@@ -308,18 +308,18 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 6: Email infrastructure (M)
 
-- [ ] `lib/mailer`: an interface `sendMail({ to, subject, html, text, replyTo })` with three transports:
+- [x] `lib/mailer`: an interface `sendMail({ to, subject, html, text, replyTo })` with three transports:
   - `smtp`: Nodemailer with `service: "gmail"`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`
   - `mailpit`: Nodemailer to `localhost:1025`
   - `console`: logs the email and keeps it in memory, for tests
-- [ ] Every send writes a row to `email_log`, as sent or failed with the error
-- [ ] React Email templates, each with an HTML and a plain-text version:
+- [x] Every send writes a row to `email_log`, as sent or failed with the error
+- [x] React Email templates, each with an HTML and a plain-text version:
   - `MagicLinkEmail` (es)
   - `ReportEmail` (es/en): subject `Horas para revisión: {Cliente} · {periodo} · {total} h` (an English equivalent for `en`), greeting, period, entries table (date · duration · description with Jira links), **hours per ticket (I1)**, amount breakdown (hours, USD rate, subtotal USD, FIX with its date, subtotal MXN, IVA %, IVA, **total MXN**), a **Revisar y aprobar** button
   - `ReminderEmail` (es/en): short and polite, with the same button and the total
   - `OwnerDecisionEmail` (es): approved or changes requested, reviewer name, comment, link to the report
-- [ ] Descriptions are escaped and line breaks kept. Jira links are rendered from `toSegments`
-- [ ] Preview of every template with sample data in development
+- [x] Descriptions are escaped and line breaks kept. Jira links are rendered from `toSegments`
+- [x] Preview of every template with sample data in development (`/dev/emails`), and `pnpm email:test` to send them all to the owner
 
 **Acceptance:** each template looks right in Mailpit at desktop and phone widths, and in Gmail's web and mobile apps (owner checks by sending to themselves once `smtp` is configured). The plain-text versions are readable.
 

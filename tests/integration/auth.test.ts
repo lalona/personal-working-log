@@ -4,7 +4,7 @@ import { eq, like, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { session, user, verification } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { magicLinkOutbox } from "@/lib/auth-email";
+import { consoleOutbox } from "@/lib/mailer";
 import { listDevices, signOutDevice, signOutOtherDevices } from "@/server/devices";
 import { ensureOwnerUser } from "@/server/owner";
 
@@ -42,9 +42,9 @@ function requestLink(email: string): Promise<Response> {
 async function ownerLink(): Promise<string> {
   const response = await requestLink(OWNER);
   expect(response.status).toBe(200);
-  const email = magicLinkOutbox.at(-1);
-  if (!email) throw new Error("no magic link email");
-  return email.url;
+  const url = consoleOutbox.at(-1)?.text.match(/https?:\/\/\S+/)?.[0];
+  if (!url) throw new Error("no magic link email");
+  return url;
 }
 
 /** Opens a magic link like a browser would. Returns the redirect and the session cookie. */
@@ -67,7 +67,7 @@ async function currentSession(cookie: string) {
 }
 
 beforeEach(async () => {
-  magicLinkOutbox.length = 0;
+  consoleOutbox.length = 0;
   ip = `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
   await ensureOwnerUser(OWNER);
 });
@@ -75,7 +75,7 @@ beforeEach(async () => {
 describe("magic link login", () => {
   it("emails the owner a Spanish link that signs them in and redirects to /horas", async () => {
     const url = await ownerLink();
-    const email = magicLinkOutbox.at(-1);
+    const email = consoleOutbox.at(-1);
     expect(email).toMatchObject({ to: OWNER, subject: "Tu enlace para entrar al registro de horas" });
     expect(email?.text).toContain("vence en 15 minutos");
     expect(url).toMatch(/^http:\/\/localhost:3000\/api\/auth\/magic-link\/verify\?token=/);
@@ -88,14 +88,14 @@ describe("magic link login", () => {
 
   it("matches the owner's email case-insensitively", async () => {
     await requestLink("  Owner@Example.COM ".trim());
-    expect(magicLinkOutbox).toHaveLength(1);
+    expect(consoleOutbox).toHaveLength(1);
   });
 
   it("answers the same for any other email, but sends nothing and creates no user", async () => {
     const response = await requestLink("stranger@example.com");
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: true });
-    expect(magicLinkOutbox).toHaveLength(0);
+    expect(consoleOutbox).toHaveLength(0);
     expect(await db.select().from(user).where(eq(user.email, "stranger@example.com"))).toHaveLength(0);
   });
 
@@ -130,7 +130,7 @@ describe("magic link login", () => {
       expect((await requestLink("stranger@example.com")).status).toBe(200);
     }
     expect((await requestLink(OWNER)).status).toBe(429);
-    expect(magicLinkOutbox).toHaveLength(0);
+    expect(consoleOutbox).toHaveLength(0);
   });
 
   it("keeps each device signed in for 90 days", async () => {
