@@ -1,5 +1,5 @@
 /**
- * Dev-only seed: the settings row, 2 clients (one with a Jira URL, one without) and about
+ * Dev-only seed: the owner user (OWNER_EMAIL), the settings row, 2 clients (one with a Jira URL, one without) and about
  * 20 unsent entries over the last 2 weeks. Run with `pnpm db:seed` (add `--reset` to wipe
  * the app tables first). Refuses to run against anything but a local database.
  */
@@ -14,6 +14,7 @@ import {
   timeEntries,
 } from "./schema";
 import { getEnv } from "../env";
+import { ensureOwnerUser } from "../server/owner";
 
 const TIME_ZONE = "America/Denver";
 
@@ -76,7 +77,8 @@ const globexEntries: SeedEntry[] = [
 ];
 
 async function main(): Promise<void> {
-  assertLocalDatabase(getEnv().DATABASE_URL);
+  const env = getEnv();
+  assertLocalDatabase(env.DATABASE_URL);
   const reset = process.argv.includes("--reset");
 
   await db.transaction(async (tx) => {
@@ -146,8 +148,11 @@ async function main(): Promise<void> {
       .values([...toRows(acme.id, acmeEntries), ...toRows(globex.id, globexEntries)]);
   });
 
+  // Outside the transaction: the owner user survives --reset and is created only once.
+  await ensureOwnerUser(env.OWNER_EMAIL);
+
   console.log(
-    `Seeded settings, 2 clients and ${acmeEntries.length + globexEntries.length} entries${reset ? " (after reset)" : ""}.`,
+    `Seeded the owner user, settings, 2 clients and ${acmeEntries.length + globexEntries.length} entries${reset ? " (after reset)" : ""}.`,
   );
 }
 

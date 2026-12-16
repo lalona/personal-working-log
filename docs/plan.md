@@ -257,16 +257,16 @@ Everything here is pure TypeScript with no I/O, and has full unit tests.
 
 ### Phase 3: Login and devices (M)
 
-- [ ] Better Auth configuration:
+- [x] Better Auth configuration:
   - Magic link plugin: link valid for **15 minutes**, single use, `disableSignUp: true`
   - Session: `expiresIn` **90 days**, `updateAge` **1 day**, so each device stays signed in and the 90 days restart with use
   - Rate limiting on the magic link endpoint
-- [ ] Owner bootstrap: the seed (and a `pnpm owner:create` script for production) creates the user for `OWNER_EMAIL`
-- [ ] `sendMagicLink` sends only if the email equals `OWNER_EMAIL`. For any other email it does nothing but shows the same "check your email" message, so it doesn't reveal who the owner is
-- [ ] Spanish magic link email (sent through the Mailer, which arrives in Phase 6. Until then, use the console transport)
-- [ ] `/login`: email field → "Te enviamos un enlace a tu correo"
-- [ ] Guard: everything under `(app)` requires a session, otherwise redirect to `/login`. Public routes are `/login`, `/r/*`, `/api/auth/*` and `/api/cron/*` (the cron route has its own secret)
-- [ ] **Ajustes → Dispositivos:** list sessions with a readable device name from the user agent ("Safari en iPhone", "Chrome en macOS"), the last activity date, and a *Este dispositivo* badge. Buttons: **Cerrar sesión** per device and **Cerrar sesión en los demás dispositivos**
+- [x] Owner bootstrap: the seed (and a `pnpm owner:create` script for production) creates the user for `OWNER_EMAIL`
+- [x] `sendMagicLink` sends only if the email equals `OWNER_EMAIL`. For any other email it does nothing but shows the same "check your email" message, so it doesn't reveal who the owner is
+- [x] Spanish magic link email (sent through the Mailer, which arrives in Phase 6. Until then, use the console transport)
+- [x] `/login`: email field → "Te enviamos un enlace a tu correo"
+- [x] Guard: everything under `(app)` requires a session, otherwise redirect to `/login`. Public routes are `/login`, `/r/*`, `/api/auth/*` and `/api/cron/*` (the cron route has its own secret)
+- [x] **Ajustes → Dispositivos:** list sessions with a readable device name from the user agent ("Safari en iPhone", "Chrome en macOS"), the last activity date, and a *Este dispositivo* badge. Buttons: **Cerrar sesión** per device and **Cerrar sesión en los demás dispositivos**
 
 **Acceptance:** the owner can log in on two browsers and both stay signed in. Signing one out from the other works. An expired or used link shows a clear Spanish message. A non-owner email never gets a link.
 
