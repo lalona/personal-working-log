@@ -325,13 +325,13 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 7: Exchange rate (S)
 
-- [ ] `lib/fx`: an interface `getLatestUsdMxn(): Promise<{ rate: string; date: string }>`
-- [ ] `banxico.ts`:
+- [x] `lib/fx`: an interface `getLatestUsdMxn(): Promise<{ rate: string; date: string }>`
+- [x] `banxico.ts`:
   - `GET https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/oportuno` with the header `Bmx-Token: $BANXICO_TOKEN` and `Accept: application/json`
   - Parse `bmx.series[0].datos[0]`: `fecha` is `dd/MM/yyyy` and `dato` is a string like `"18.4930"`
   - Reject non-numeric values such as `"N/E"`. 5-second timeout. Cache the result for 1 hour
   - Typed errors (`FxUnavailableError`) so the UI can offer manual entry
-- [ ] `fake.ts`: returns a fixed rate, for development and E2E
+- [x] `fake.ts`: returns a fixed rate, for development and E2E
 
 **Acceptance:** unit tests with a mocked fetch cover success, `N/E`, timeout and malformed JSON. With a real token, a manual check returns the same value as Banxico's FIX page.
 
