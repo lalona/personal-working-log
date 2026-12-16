@@ -39,14 +39,17 @@ export function minutesBetween(start: string, end: string): number {
   return endMinutes - startMinutes;
 }
 
-/** `75` → `"1 h 15 min"`, `45` → `"45 min"`, `120` → `"2 h"`, `0` → `"0 min"`. */
+/**
+ * `75` → `"1 h 15 min"`, `68` → `"1 h 08 min"`, `45` → `"45 min"`, `120` → `"2 h"`, `0` → `"0 min"`.
+ * Minutes after hours get two digits, as in the requirements' "1 h 08 min".
+ */
 export function formatDuration(minutes: number): string {
   assertNonNegativeInteger(minutes);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) return `${rest} min`;
   if (rest === 0) return `${hours} h`;
-  return `${hours} h ${rest} min`;
+  return `${hours} h ${String(rest).padStart(2, "0")} min`;
 }
 
 /** `735` → `"12.25"`. Exact for multiples of 15. Other values round half up to 2 decimals. */

@@ -12,7 +12,54 @@
   },
   "hours": {
     "title": "Horas",
-    "empty": "Aún no has registrado horas."
+    "new": "Nueva entrada",
+    "range": "Mostrando los últimos 30 días.",
+    "empty": "Aún no has registrado horas en los últimos 30 días.",
+    "noClients": "Primero crea un cliente para poder registrar horas.",
+    "goToClients": "Ir a Clientes",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "dayTotal": "{duration} · {hours} h",
+    "entryActions": "Acciones de la entrada",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "locked": "En un reporte enviado: ya no se puede cambiar.",
+    "deleteTitle": "¿Eliminar esta entrada?",
+    "deleteBody": "Esta acción no se puede deshacer.",
+    "saved": "Entrada guardada.",
+    "deleted": "Entrada eliminada.",
+    "status": {
+      "unsent": "Sin enviar",
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "changes_requested": "Cambios solicitados"
+    },
+    "form": {
+      "newTitle": "Nueva entrada",
+      "editTitle": "Editar entrada",
+      "client": "Cliente",
+      "date": "Fecha",
+      "mode": "Forma de registrar el tiempo",
+      "modeDuration": "Duración",
+      "modeRange": "Inicio / fin",
+      "add15": "+15 min",
+      "add30": "+30 min",
+      "add60": "+1 h",
+      "remove15": "Quitar 15 minutos",
+      "total": "Total",
+      "start": "Inicio",
+      "end": "Fin",
+      "preview": "Tiempo exacto: {exact} → se registrará {rounded}",
+      "description": "Descripción",
+      "descriptionPlaceholder": "¿Qué hiciste? Puedes mencionar tickets como ABC-123.",
+      "jiraKeys": "Tickets detectados"
+    },
+    "errors": {
+      "notFound": "Esta entrada ya no existe.",
+      "locked": "Esta entrada está en un reporte pendiente o aprobado y ya no se puede cambiar.",
+      "clientNotAvailable": "Ese cliente ya no está disponible (puede estar archivado).",
+      "clientLocked": "Esta entrada está en un reporte, así que no puedes cambiar su cliente."
+    }
   },
   "reports": {
     "title": "Reportes",
@@ -115,12 +162,18 @@
     "reminderDays": "Escribe un número entero de días entre 1 y 60.",
     "timezone": "Elige una zona horaria de la lista.",
     "language": "Elige un idioma de la lista.",
-    "summary": "Revisa los campos marcados."
+    "summary": "Revisa los campos marcados.",
+    "client": "Elige un cliente.",
+    "date": "Elige una fecha válida.",
+    "minutes": "La duración debe ser de al menos 15 minutos, en bloques de 15 (máximo 24 h).",
+    "time": "Escribe una hora válida, por ejemplo 09:30.",
+    "timeRange": "La hora de fin debe ser posterior a la de inicio."
   },
   "common": {
     "save": "Guardar",
     "saving": "Guardando…",
     "cancel": "Cancelar",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "close": "Cerrar"
   }
 }

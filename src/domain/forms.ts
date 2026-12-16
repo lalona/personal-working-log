@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isValidCalendarDate } from "./dates";
+import { minutesBetween, roundToQuarter } from "./duration";
 
 /**
  * Validation for the settings and client forms. Every error message is a key under
@@ -14,6 +16,11 @@ export const FORM_ERROR_KEYS = [
   "reminderDays",
   "timezone",
   "language",
+  "client",
+  "date",
+  "minutes",
+  "time",
+  "timeRange",
 ] as const;
 export type FormErrorKey = (typeof FORM_ERROR_KEYS)[number];
 
@@ -157,4 +164,83 @@ export function parseForm<
     fieldErrors[field] ??= key;
   }
   return { ok: false, fieldErrors };
+}
+
+// ---------------------------------------------------------------------------
+// Time entries
+// ---------------------------------------------------------------------------
+
+export const MAX_ENTRY_MINUTES = 24 * 60;
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const entryBaseSchema = z.object({
+  clientId: z.string().trim().min(1, "client").pipe(z.uuid("client")),
+  workDate: z.string().trim().min(1, "required").refine(isValidCalendarDate, "date"),
+  mode: z.enum(["duration", "range"], "required"),
+  minutes: z.string(),
+  startTime: z.string().trim(),
+  endTime: z.string().trim(),
+  description: z.string().trim().min(1, "required").max(2000, "tooLong"),
+});
+
+export type EntryField = keyof z.input<typeof entryBaseSchema>;
+
+export type EntryInput = {
+  clientId: string;
+  workDate: string;
+  minutes: number;
+  /** Set only for entries entered by start and end time. */
+  startTime: string | null;
+  endTime: string | null;
+  description: string;
+};
+
+/**
+ * The entry form. In "duration" mode, minutes must be a multiple of 15 (15 to 24 h).
+ * In "range" mode, the exact time between start and end is rounded to the nearest 15
+ * minutes (never below 15), and both times are kept.
+ */
+export function parseEntryForm(formData: FormData): ParseResult<EntryInput, EntryField> {
+  const base = parseForm(entryBaseSchema, formData);
+  const fieldErrors: FieldErrors<EntryField> = base.ok ? {} : { ...base.fieldErrors };
+  const raw = (field: EntryField) => {
+    const value = formData.get(field);
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const mode = raw("mode");
+
+  let minutes: number | null = null;
+  let startTime: string | null = null;
+  let endTime: string | null = null;
+
+  if (mode === "duration") {
+    const value = raw("minutes");
+    const parsed = /^\d{1,4}$/.test(value) ? Number(value) : NaN;
+    if (Number.isInteger(parsed) && parsed >= 15 && parsed % 15 === 0 && parsed <= MAX_ENTRY_MINUTES) {
+      minutes = parsed;
+    } else {
+      fieldErrors.minutes = "minutes";
+    }
+  } else if (mode === "range") {
+    const start = raw("startTime");
+    const end = raw("endTime");
+    if (!TIME_PATTERN.test(start)) fieldErrors.startTime = start ? "time" : "required";
+    if (!TIME_PATTERN.test(end)) fieldErrors.endTime = end ? "time" : "required";
+    if (!fieldErrors.startTime && !fieldErrors.endTime) {
+      if (end <= start) {
+        fieldErrors.endTime = "timeRange";
+      } else {
+        minutes = roundToQuarter(minutesBetween(start, end));
+        startTime = start;
+        endTime = end;
+      }
+    }
+  }
+
+  if (!base.ok || minutes === null || Object.keys(fieldErrors).length > 0) {
+    return { ok: false, fieldErrors };
+  }
+  const { clientId, workDate, description } = base.data;
+  return { ok: true, data: { clientId, workDate, minutes, startTime, endTime, description } };
 }

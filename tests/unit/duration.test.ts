@@ -50,6 +50,8 @@ describe("minutesBetween", () => {
 describe("formatDuration", () => {
   it.each([
     [75, "1 h 15 min"],
+    [68, "1 h 08 min"],
+    [61, "1 h 01 min"],
     [45, "45 min"],
     [120, "2 h"],
     [15, "15 min"],
