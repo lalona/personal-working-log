@@ -57,5 +57,43 @@
       "expiry": "The link expires in 15 minutes and works only once.",
       "ignore": "If you didn't ask for this link, ignore this email."
     }
+  },
+  "review": {
+    "title": "Hours review",
+    "heading": "Hours for {client}",
+    "sentBy": "Sent by {owner}",
+    "period": "Hours worked {period}.",
+    "decideTitle": "Do you approve these hours?",
+    "decideHint": "The decision covers the whole report and can't be changed afterwards.",
+    "approve": "Approve",
+    "requestChanges": "Request changes",
+    "name": "Your full name",
+    "nameHint": "Typing it works as your signature.",
+    "comment": "What needs to change?",
+    "submitApprove": "Approve report",
+    "submitChanges": "Send change request",
+    "confirmTitle": "Approve the report?",
+    "confirmBody": "You approve {hours} h for {total}, signed as {name}.",
+    "confirm": "Yes, approve",
+    "back": "Go back",
+    "submitting": "Sending…",
+    "errors": {
+      "nameRequired": "Type your full name (at least 3 characters).",
+      "nameTooLong": "The name is too long.",
+      "commentRequired": "Describe what needs to change.",
+      "commentTooLong": "The comment is too long (4,000 characters at most).",
+      "alreadyDecided": "This report already has a decision.",
+      "invalid": "This link is no longer valid.",
+      "updated": "This report was updated. Please use the link in the most recent email.",
+      "ownerPreview": "This is a preview: you can't decide for the reviewer."
+    },
+    "approvedTitle": "Report approved",
+    "changesTitle": "Changes requested",
+    "approvedBy": "Approved by {name} on {date}.",
+    "changesBy": "{name} requested changes on {date}.",
+    "commentLabel": "Comment",
+    "thanks": "Thank you for your answer.",
+    "updatedTitle": "This report was updated",
+    "updatedBody": "Please use the link in the most recent email."
   }
 }

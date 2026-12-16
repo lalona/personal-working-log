@@ -252,7 +252,8 @@
         "sent": "Enviado",
         "failed": "Falló"
       },
-      "emailTo": "Para {to}"
+      "emailTo": "Para {to}",
+      "viewAsReviewer": "Ver como revisor"
     }
   },
   "clients": {
@@ -423,5 +424,47 @@
     "phone": "Teléfono (375 px)",
     "desktop": "Escritorio (680 px)",
     "text": "Versión de texto"
+  },
+  "review": {
+    "title": "Revisión de horas",
+    "heading": "Horas para {client}",
+    "sentBy": "Enviado por {owner}",
+    "period": "Horas trabajadas {period}.",
+    "decideTitle": "¿Apruebas estas horas?",
+    "decideHint": "La decisión es para todo el reporte y no se puede cambiar después.",
+    "approve": "Aprobar",
+    "requestChanges": "Solicitar cambios",
+    "name": "Tu nombre completo",
+    "nameHint": "Escribirlo funciona como tu firma.",
+    "comment": "¿Qué hay que corregir?",
+    "submitApprove": "Aprobar reporte",
+    "submitChanges": "Enviar solicitud de cambios",
+    "confirmTitle": "¿Aprobar el reporte?",
+    "confirmBody": "Apruebas {hours} h por {total}, firmado como {name}.",
+    "confirm": "Sí, aprobar",
+    "back": "Volver",
+    "submitting": "Enviando…",
+    "errors": {
+      "nameRequired": "Escribe tu nombre completo (al menos 3 caracteres).",
+      "nameTooLong": "El nombre es demasiado largo.",
+      "commentRequired": "Escribe qué hay que corregir.",
+      "commentTooLong": "El comentario es demasiado largo (máximo 4,000 caracteres).",
+      "alreadyDecided": "Este reporte ya tiene una decisión.",
+      "invalid": "Este enlace ya no es válido.",
+      "updated": "Este reporte fue actualizado. Usa el enlace del correo más reciente.",
+      "ownerPreview": "Es una vista previa: no puedes decidir por el revisor."
+    },
+    "approvedTitle": "Reporte aprobado",
+    "changesTitle": "Se solicitaron cambios",
+    "approvedBy": "Aprobado por {name} el {date}.",
+    "changesBy": "{name} solicitó cambios el {date}.",
+    "commentLabel": "Comentario",
+    "thanks": "Gracias por tu respuesta.",
+    "updatedTitle": "Este reporte fue actualizado",
+    "updatedBody": "Usa el enlace del correo más reciente."
+  },
+  "reviewOwner": {
+    "banner": "Vista previa del revisor: así ve esta página {reviewer}. Las acciones están desactivadas y tu visita no cuenta como apertura.",
+    "backToReport": "Volver al reporte"
   }
 }

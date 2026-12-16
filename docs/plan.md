@@ -348,7 +348,7 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 - [x] **Report detail:** status, totals breakdown, entries, timeline (sent, opened, reminders, decision), email log. Actions:
   - **Reenviar correo / Enviar recordatorio** (pending only): same link, logged
   - **Cancelar reporte** (pending only, with confirmation): report and revision `cancelled`, entries unlinked
-  - **Ver como revisor**: opens `/r/[token]` in owner preview mode (see Phase 9). *The link is added with that page in Phase 9*
+  - **Ver como revisor**: opens `/r/[token]` in owner preview mode (see Phase 9)
 
 **Acceptance:**
 - An integration test sends a report and checks the stored totals against the §4.5 example
@@ -359,16 +359,16 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 9: Approval page for the reviewer (M)
 
-- [ ] `/r/[token]` in the revision's `email_language`:
+- [x] `/r/[token]` in the revision's `email_language`:
   - **Pending:** full details (same content as the email), and two actions:
     - **Aprobar**: requires the reviewer's **full name** (at least 3 characters), then confirm (I12)
     - **Solicitar cambios**: requires the name and a **comment**
   - **Decided:** read-only summary of who decided, when, and any comment
   - **Older revision:** *"Este reporte fue actualizado. Usa el enlace del correo más reciente."*
   - **Cancelled or unknown token:** *"Este enlace ya no es válido."* (the same message for both)
-- [ ] Record `first_opened_at` on the first visit, **unless** the visitor has the owner's session. In that case show an *owner preview* banner with the actions disabled
-- [ ] The decision server action uses a conditional update (key rules). It saves the name, comment, IP (`x-forwarded-for`) and user agent, updates the report status, and sends the `OwnerDecisionEmail`
-- [ ] Privacy and security for `/r/*`: `Referrer-Policy: no-referrer` so the token never leaks through Jira links, `noindex`, no owner navigation shown
+- [x] Record `first_opened_at` on the first visit, **unless** the visitor has the owner's session. In that case show an *owner preview* banner with the actions disabled
+- [x] The decision server action uses a conditional update (key rules). It saves the name, comment, IP (`x-forwarded-for`) and user agent, updates the report status, and sends the `OwnerDecisionEmail`
+- [x] Privacy and security for `/r/*`: `Referrer-Policy: no-referrer` so the token never leaks through Jira links, `noindex`, no owner navigation shown
 
 **Acceptance:** E2E test covering approve and request changes. A double submit makes a single decision. An old, cancelled or random token shows the right message. Opening the page as the owner doesn't set `first_opened_at`.
 

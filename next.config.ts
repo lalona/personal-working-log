@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The default bottom-left badge covers the mobile bottom nav.
   devIndicators: { position: "top-right" },
+  async headers() {
+    return [
+      {
+        // The reviewer's approval page: the secret token is in the URL.
+        source: "/r/:path*",
+        headers: [
+          // Clicking a Jira link must not send the token in the Referer header.
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [{ source: "/", destination: "/horas", permanent: false }];
   },
