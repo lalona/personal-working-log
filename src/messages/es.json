@@ -24,9 +24,44 @@
   },
   "settings": {
     "title": "Ajustes",
-    "empty": "Aquí podrás configurar la aplicación."
+    "empty": "Aquí podrás configurar la aplicación.",
+    "devicesLink": "Dispositivos con sesión iniciada",
+    "devicesLinkDescription": "Revisa dónde tienes la sesión abierta y ciérrala si hace falta."
   },
   "email": {
-    "reviewButton": "Revisar y aprobar"
+    "reviewButton": "Revisar y aprobar",
+    "magicLink": {
+      "subject": "Tu enlace para entrar al registro de horas",
+      "intro": "Usa este enlace para entrar a tu registro de horas:",
+      "expiry": "El enlace vence en 15 minutos y solo funciona una vez.",
+      "ignore": "Si no pediste este enlace, ignora este correo."
+    }
+  },
+  "login": {
+    "title": "Entrar",
+    "description": "Te enviaremos un enlace a tu correo para entrar, sin contraseña.",
+    "emailLabel": "Correo electrónico",
+    "submit": "Enviarme un enlace",
+    "sending": "Enviando…",
+    "sent": "Te enviamos un enlace a tu correo. Vence en 15 minutos y solo funciona una vez.",
+    "useAnotherEmail": "Usar otro correo",
+    "errors": {
+      "invalidEmail": "Escribe un correo electrónico válido.",
+      "tooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+      "invalidLink": "Este enlace ya no es válido: expiró o ya se usó. Pide uno nuevo.",
+      "generic": "No se pudo iniciar sesión. Vuelve a intentarlo."
+    }
+  },
+  "devices": {
+    "title": "Dispositivos",
+    "description": "Cada dispositivo se mantiene con la sesión iniciada durante 90 días desde su último uso.",
+    "deviceName": "{browser} en {os}",
+    "unknownBrowser": "Navegador desconocido",
+    "unknownOs": "sistema desconocido",
+    "lastActive": "Última actividad: {date}",
+    "thisDevice": "Este dispositivo",
+    "signOut": "Cerrar sesión",
+    "signOutOthers": "Cerrar sesión en los demás dispositivos",
+    "back": "Ajustes"
   }
 }

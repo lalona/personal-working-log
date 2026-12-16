@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-**Phase 0 (project setup) is done.** Next is Phase 1 of `docs/plan.md`.
+Phases 0–3 of `docs/plan.md` are done (setup, domain logic, database, login). See the plan for what's next.
 
 ## Run locally
 
@@ -14,8 +14,12 @@ Requires Node 24+, pnpm and Docker Desktop.
 cp .env.example .env     # then fill in BETTER_AUTH_SECRET, OWNER_EMAIL and CRON_SECRET
 pnpm install
 docker compose up -d     # Postgres + Mailpit (http://localhost:8025)
+pnpm db:migrate
+pnpm db:seed             # dev data, plus the owner user for OWNER_EMAIL
 pnpm dev                 # http://localhost:3000
 ```
+
+To log in, enter `OWNER_EMAIL` at `/login`. Until email sending arrives (Phase 6), the login link is printed in the `pnpm dev` terminal. Against a database without the seed (production), create the owner once with `pnpm owner:create`.
 
 Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
 

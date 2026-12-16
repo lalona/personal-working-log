@@ -1,5 +1,5 @@
 import { getRequestConfig } from "next-intl/server";
-import messages from "@/messages/es.json";
+import messages from "@/messages/es.json" with { type: "json" };
 
 /** The UI has a single locale, without locale routing. Emails pick `es` or `en` per client. */
 export const UI_LOCALE = "es-MX";
