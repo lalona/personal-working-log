@@ -296,8 +296,8 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 #### Phase 5b: Filters and totals
 
-- [ ] Filters for client, date range and status, kept in the URL
-- [ ] A total for the filtered range
+- [x] Filters for client (archived clients included), date range and status, kept in the URL (`?client=&from=&to=&status=`). Invalid values fall back to the defaults (last 30 days)
+- [x] A total for the filtered range (entries, duration and decimal hours)
 
 #### Phase 5c: Fast entry (I9)
 

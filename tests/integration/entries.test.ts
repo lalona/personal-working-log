@@ -202,7 +202,7 @@ describe("listEntries", () => {
     );
     await putInReport(pending, "sent");
 
-    const list = await listEntries({ fromDate: "2026-12-01" });
+    const list = await listEntries({ from: "2026-12-01", to: "2026-12-31", clientId: null, status: null });
     expect(list.map((entry) => entry.workDate)).toEqual(["2026-12-16", "2026-12-15"]);
     expect(list[0]).toMatchObject({
       clientName: "Globex",
@@ -220,5 +220,58 @@ describe("listEntries", () => {
       jiraBaseUrl: null,
     });
     expect(list.some((entry) => entry.id === old)).toBe(false);
+  });
+
+  describe("filters", () => {
+    const all = { from: "2026-12-01", to: "2026-12-31", clientId: null, status: null };
+    let ids: Record<string, string> = {};
+
+    beforeEach(async () => {
+      ids = {
+        before: await createEntry(entryInput({ workDate: "2026-11-30", description: "antes" })),
+        first: await createEntry(entryInput({ workDate: "2026-12-01", description: "primero" })),
+        last: await createEntry(entryInput({ workDate: "2026-12-31", description: "último" })),
+        after: await createEntry(entryInput({ workDate: "2027-01-01", description: "después" })),
+        globex: await createEntry(
+          entryInput({ workDate: "2026-12-10", clientId: globexId, description: "globex" }),
+        ),
+        draft: await createEntry(entryInput({ workDate: "2026-12-11", description: "borrador" })),
+        sent: await createEntry(entryInput({ workDate: "2026-12-12", description: "enviada" })),
+        approved: await createEntry(entryInput({ workDate: "2026-12-13", description: "aprobada" })),
+        changes: await createEntry(entryInput({ workDate: "2026-12-14", description: "cambios" })),
+      };
+      await putInReport(ids.draft!, "draft");
+      await putInReport(ids.sent!, "sent");
+      await putInReport(ids.approved!, "approved");
+      await putInReport(ids.changes!, "changes_requested");
+    });
+
+    const described = async (filters: Parameters<typeof listEntries>[0]) =>
+      (await listEntries(filters)).map((entry) => entry.description).sort();
+
+    it("includes both ends of the date range and nothing outside it", async () => {
+      expect(await described(all)).toEqual(
+        ["aprobada", "borrador", "cambios", "enviada", "globex", "primero", "último"].sort(),
+      );
+      expect(await described({ ...all, from: "2026-12-31", to: "2026-12-31" })).toEqual(["último"]);
+    });
+
+    it("filters by client", async () => {
+      expect(await described({ ...all, clientId: globexId })).toEqual(["globex"]);
+    });
+
+    it("filters by status, counting draft reports as unsent", async () => {
+      expect(await described({ ...all, status: "unsent" })).toEqual(
+        ["borrador", "globex", "primero", "último"].sort(),
+      );
+      expect(await described({ ...all, status: "pending" })).toEqual(["enviada"]);
+      expect(await described({ ...all, status: "approved" })).toEqual(["aprobada"]);
+      expect(await described({ ...all, status: "changes_requested" })).toEqual(["cambios"]);
+    });
+
+    it("combines client and status", async () => {
+      expect(await described({ ...all, clientId: globexId, status: "pending" })).toEqual([]);
+      expect(await described({ ...all, clientId: acmeId, status: "pending" })).toEqual(["enviada"]);
+    });
   });
 });

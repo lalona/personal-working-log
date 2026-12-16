@@ -38,10 +38,13 @@ test("create, edit, archive and unarchive a client", async ({ page }, testInfo) 
 
   // Edit: the form shows the saved, normalized values.
   await row.getByRole("link", { name: `Editar: ${name}` }).click();
-  await expect(page.getByLabel(/URL de Jira/)).toHaveValue("https://acme.atlassian.net");
-  await expect(page.getByLabel("Idioma de los correos")).toHaveValue("en");
-  await page.getByLabel("Tarifa por hora (USD)").fill("45.5");
-  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page).toHaveURL(/\/clientes\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  // Pages visited before can stay in the DOM, hidden: only look at the visible form.
+  const editForm = page.locator("form").filter({ visible: true });
+  await expect(editForm.getByLabel(/URL de Jira/)).toHaveValue("https://acme.atlassian.net");
+  await expect(editForm.getByLabel("Idioma de los correos")).toHaveValue("en");
+  await editForm.getByLabel("Tarifa por hora (USD)").fill("45.5");
+  await editForm.getByRole("button", { name: "Guardar" }).click();
   await expect(page).toHaveURL(/\/clientes$/);
   await expect(row).toContainText("USD 45.50 por hora");
 

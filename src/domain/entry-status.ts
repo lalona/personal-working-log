@@ -30,3 +30,17 @@ export function isEntryEditable(reportStatus: ReportStatus | null): boolean {
   const status = entryStatus(reportStatus);
   return status === "unsent" || status === "changes_requested";
 }
+
+/**
+ * The report statuses whose entries have `status`, and whether entries in no report
+ * count too (only for unsent). Used to filter the list by entry status.
+ */
+export function reportStatusesFor(status: EntryStatus): {
+  reportStatuses: ReportStatus[];
+  includesNoReport: boolean;
+} {
+  return {
+    reportStatuses: REPORT_STATUSES.filter((reportStatus) => entryStatus(reportStatus) === status),
+    includesNoReport: entryStatus(null) === status,
+  };
+}

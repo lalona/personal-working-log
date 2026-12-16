@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { entryStatus, isEntryEditable, REPORT_STATUSES, type ReportStatus } from "@/domain/entry-status";
+import {
+  entryStatus,
+  isEntryEditable,
+  REPORT_STATUSES,
+  reportStatusesFor,
+  type ReportStatus,
+} from "@/domain/entry-status";
 
 describe("entryStatus", () => {
   it.each([
@@ -29,5 +35,20 @@ describe("isEntryEditable", () => {
 
   it("allows entries that are in no report", () => {
     expect(isEntryEditable(null)).toBe(true);
+  });
+});
+
+describe("reportStatusesFor", () => {
+  it("maps each entry status back to its report statuses", () => {
+    expect(reportStatusesFor("unsent")).toEqual({
+      reportStatuses: ["draft", "cancelled"],
+      includesNoReport: true,
+    });
+    expect(reportStatusesFor("pending")).toEqual({ reportStatuses: ["sent"], includesNoReport: false });
+    expect(reportStatusesFor("approved")).toEqual({ reportStatuses: ["approved"], includesNoReport: false });
+    expect(reportStatusesFor("changes_requested")).toEqual({
+      reportStatuses: ["changes_requested"],
+      includesNoReport: false,
+    });
   });
 });
