@@ -20,7 +20,7 @@
     "duplicateYesterdayBody": "{count, plural, one {Se copiará # entrada} other {Se copiarán # entradas}} de ayer a hoy, sin enviar. Las de clientes archivados no se copian.",
     "duplicatedYesterday": "{count, plural, one {Se copió # entrada a hoy.} other {Se copiaron # entradas a hoy.}}",
     "nothingYesterday": "No había entradas de ayer para copiar.",
-    "rangeTotal": "{from} – {to} · {count, plural, =0 {sin entradas} one {# entrada} other {# entradas}} · Total {duration} ({hours}\u00a0h)",
+    "rangeTotal": "{from} – {to} · {count, plural, =0 {sin entradas} one {# entrada} other {# entradas}} · Total {duration} ({hours} h)",
     "empty": "Aún no has registrado horas en los últimos 30 días.",
     "emptyFiltered": "No hay entradas con estos filtros.",
     "filters": {
@@ -142,9 +142,59 @@
   },
   "email": {
     "reviewButton": "Revisar y aprobar",
+    "common": {
+      "greeting": "Hola, {name}:",
+      "signoff": "Saludos,",
+      "periodRange": "del {start} al {end}",
+      "periodDay": "del {date}",
+      "linkFallback": "Si el botón no funciona, abre este enlace:",
+      "replyHint": "Si tienes alguna duda, solo responde a este correo."
+    },
+    "report": {
+      "subject": "Horas para revisión: {client} · {period} · {hours} h",
+      "preview": "{hours} h · {total}. Puedes aprobarlas con un clic.",
+      "intro": "Te comparto las horas que trabajé para {client} {period}, para tu revisión.",
+      "summary": "{hours} h · {total}",
+      "entriesTitle": "Detalle",
+      "date": "Fecha",
+      "duration": "Duración",
+      "description": "Descripción",
+      "perTicketTitle": "Horas por ticket",
+      "noTicket": "Sin ticket",
+      "amountsTitle": "Importe",
+      "hours": "Horas",
+      "rate": "Tarifa por hora",
+      "subtotalUsd": "Subtotal USD",
+      "fx": "Tipo de cambio FIX del {date}",
+      "fxManual": "Tipo de cambio del {date} (capturado a mano)",
+      "subtotalMxn": "Subtotal MXN",
+      "iva": "IVA {percent}",
+      "total": "Total",
+      "ctaHint": "Desde el botón puedes aprobar las horas o pedir cambios. No necesitas crear una cuenta."
+    },
+    "reminder": {
+      "subject": "Recordatorio: horas pendientes de revisión · {client} · {period}",
+      "preview": "Las horas de {client} siguen pendientes de revisión.",
+      "intro": "Te escribo para recordarte que las horas que trabajé para {client} {period} siguen pendientes de revisión.",
+      "summary": "Total: {hours} h · {total}",
+      "thanks": "¡Muchas gracias!"
+    },
+    "ownerDecision": {
+      "subjectApproved": "Aprobado: {client} · {period}",
+      "subjectChangesRequested": "Cambios solicitados: {client} · {period}",
+      "approved": "{reviewer} aprobó las horas de {client} {period}.",
+      "changesRequested": "{reviewer} pidió cambios en las horas de {client} {period}.",
+      "decidedAt": "Fecha: {date}",
+      "summary": "Total: {hours} h · {total}",
+      "comment": "Comentario",
+      "noComment": "Sin comentario.",
+      "changesNext": "Las entradas de este reporte ya se pueden editar. Cuando las corrijas, vuelve a enviarlo.",
+      "viewReport": "Ver el reporte"
+    },
     "magicLink": {
       "subject": "Tu enlace para entrar al registro de horas",
       "intro": "Usa este enlace para entrar a tu registro de horas:",
+      "button": "Entrar",
       "expiry": "El enlace vence en 15 minutos y solo funciona una vez.",
       "ignore": "Si no pediste este enlace, ignora este correo."
     }
@@ -199,5 +249,13 @@
     "cancel": "Cancelar",
     "optional": "Opcional",
     "close": "Cerrar"
+  },
+  "devEmails": {
+    "title": "Vista previa de correos",
+    "description": "Cada plantilla con datos de ejemplo. Solo en desarrollo.",
+    "subject": "Asunto",
+    "phone": "Teléfono (375 px)",
+    "desktop": "Escritorio (680 px)",
+    "text": "Versión de texto"
   }
 }

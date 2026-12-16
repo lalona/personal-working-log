@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatFx, formatMXN, formatUSD } from "@/domain/format";
+import { formatDate, formatFx, formatMXN, formatPercent, formatUSD } from "@/domain/format";
 
 describe("formatMXN", () => {
   it.each([
@@ -71,4 +71,15 @@ describe("formatDate", () => {
       expect(() => formatDate(input, "es")).toThrow(RangeError);
     },
   );
+});
+
+describe("formatPercent", () => {
+  it.each([
+    ["16.00", "16%"],
+    ["16.50", "16.5%"],
+    ["0", "0%"],
+    ["8.25", "8.25%"],
+  ])("%s → %s", (input, expected) => {
+    expect(formatPercent(input)).toBe(expected);
+  });
 });

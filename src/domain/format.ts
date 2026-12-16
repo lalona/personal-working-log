@@ -30,6 +30,11 @@ export function formatFx(value: DecimalString): string {
   return toMoney(value, "fxRate").toFixed(4);
 }
 
+/** A percentage without trailing zeros: `"16.00"` → `"16%"`, `"16.50"` → `"16.5%"`. */
+export function formatPercent(value: DecimalString): string {
+  return `${toMoney(value, "percent").toString()}%`;
+}
+
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

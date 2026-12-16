@@ -1,5 +1,61 @@
 {
   "email": {
-    "reviewButton": "Review and approve"
+    "reviewButton": "Review and approve",
+    "common": {
+      "greeting": "Hi {name},",
+      "signoff": "Best regards,",
+      "periodRange": "from {start} to {end}",
+      "periodDay": "on {date}",
+      "linkFallback": "If the button doesn't work, open this link:",
+      "replyHint": "If you have any questions, just reply to this email."
+    },
+    "report": {
+      "subject": "Hours for review: {client} · {period} · {hours} h",
+      "preview": "{hours} h · {total}. You can approve them in one click.",
+      "intro": "Here are the hours I worked for {client} {period}, for your review.",
+      "summary": "{hours} h · {total}",
+      "entriesTitle": "Details",
+      "date": "Date",
+      "duration": "Duration",
+      "description": "Description",
+      "perTicketTitle": "Hours per ticket",
+      "noTicket": "No ticket",
+      "amountsTitle": "Amount",
+      "hours": "Hours",
+      "rate": "Hourly rate",
+      "subtotalUsd": "Subtotal USD",
+      "fx": "FIX exchange rate of {date}",
+      "fxManual": "Exchange rate of {date} (entered by hand)",
+      "subtotalMxn": "Subtotal MXN",
+      "iva": "VAT (IVA) {percent}",
+      "total": "Total",
+      "ctaHint": "The button lets you approve the hours or ask for changes. No account needed."
+    },
+    "reminder": {
+      "subject": "Reminder: hours awaiting review · {client} · {period}",
+      "preview": "The hours for {client} are still awaiting your review.",
+      "intro": "Just a friendly reminder that the hours I worked for {client} {period} are still awaiting your review.",
+      "summary": "Total: {hours} h · {total}",
+      "thanks": "Thank you!"
+    },
+    "ownerDecision": {
+      "subjectApproved": "Approved: {client} · {period}",
+      "subjectChangesRequested": "Changes requested: {client} · {period}",
+      "approved": "{reviewer} approved the hours for {client} {period}.",
+      "changesRequested": "{reviewer} asked for changes to the hours for {client} {period}.",
+      "decidedAt": "Date: {date}",
+      "summary": "Total: {hours} h · {total}",
+      "comment": "Comment",
+      "noComment": "No comment.",
+      "changesNext": "The entries in this report can be edited again. Once fixed, send it again.",
+      "viewReport": "View the report"
+    },
+    "magicLink": {
+      "subject": "Your link to sign in to your hours log",
+      "intro": "Use this link to sign in to your hours log:",
+      "button": "Sign in",
+      "expiry": "The link expires in 15 minutes and works only once.",
+      "ignore": "If you didn't ask for this link, ignore this email."
+    }
   }
 }
