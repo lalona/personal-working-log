@@ -1,0 +1,32 @@
+export const REPORT_STATUSES = ["draft", "sent", "approved", "changes_requested", "cancelled"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export const ENTRY_STATUSES = ["unsent", "pending", "approved", "changes_requested"] as const;
+export type EntryStatus = (typeof ENTRY_STATUSES)[number];
+
+/**
+ * An entry's status comes from its report (`null` when it isn't in any report):
+ * none or draft → unsent, sent → pending, approved → approved,
+ * changes_requested → changes_requested. Cancelling a report unlinks its entries,
+ * so a cancelled report also means unsent.
+ */
+export function entryStatus(reportStatus: ReportStatus | null): EntryStatus {
+  switch (reportStatus) {
+    case null:
+    case "draft":
+    case "cancelled":
+      return "unsent";
+    case "sent":
+      return "pending";
+    case "approved":
+      return "approved";
+    case "changes_requested":
+      return "changes_requested";
+  }
+}
+
+/** Entries can be edited or deleted unless their report is pending or approved. */
+export function isEntryEditable(reportStatus: ReportStatus | null): boolean {
+  const status = entryStatus(reportStatus);
+  return status === "unsent" || status === "changes_requested";
+}
