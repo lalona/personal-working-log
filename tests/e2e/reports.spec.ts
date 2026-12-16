@@ -1,0 +1,100 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Uses a client of its own, so the draft never takes entries other tests create.
+
+/** The date in the owner's time zone (the seeded default), as yyyy-MM-dd. */
+function ownerDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(date);
+}
+
+async function createClient(page: Page, name: string) {
+  await page.goto("/clientes/nuevo");
+  await page.getByLabel("Nombre del cliente").fill(name);
+  await page.getByLabel("Nombre del revisor").fill("Ana Revisora");
+  await page.getByLabel("Correo del revisor").fill("ana@example.com");
+  await page.getByLabel("Tarifa por hora (USD)").fill("40");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page).toHaveURL(/\/clientes$/);
+}
+
+async function createEntry(page: Page, client: string, date: string, description: string) {
+  await page.getByRole("button", { name: "Nueva entrada" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Cliente").selectOption({ label: client });
+  await form.getByLabel("Fecha").fill(date);
+  await form.getByRole("button", { name: "+1 h" }).click();
+  await form.getByLabel("Descripción").fill(description);
+  await form.getByRole("button", { name: "Guardar" }).click();
+  await expect(form).toHaveCount(0);
+}
+
+test("create, edit and discard a report draft", async ({ page }, testInfo) => {
+  const id = `${testInfo.project.name} ${Date.now()}`;
+  const client = `Cliente Reportes ${id}`;
+  // "Today" and "a week before" always fall in this week and last week.
+  const today = new Date();
+  const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+  await createClient(page, client);
+
+  await page.goto("/horas");
+  await createEntry(page, client, ownerDate(weekAgo), `Reporte viejo ${id}`);
+  await createEntry(page, client, ownerDate(today), `Reporte A ${id}`);
+  await createEntry(page, client, ownerDate(today), `Reporte B ${id}`);
+
+  // New report: pick the client; every unsent entry starts ticked.
+  await page.goto("/reportes");
+  await page.getByRole("link", { name: "Nuevo reporte" }).click();
+  await page.getByRole("link", { name: new RegExp(client) }).click();
+  const picker = page.locator("form").filter({ visible: true, hasText: "Seleccionar" });
+  const box = (text: string) => picker.getByRole("checkbox", { name: new RegExp(text) });
+  await expect(picker.getByText("3 entradas seleccionadas · 3 h (3.00 h)")).toBeVisible();
+
+  // A quick range selects only its entries; then adjust by hand.
+  await picker.getByRole("button", { name: "Semana pasada" }).click();
+  await expect(box(`Reporte viejo ${id}`)).toBeChecked();
+  await expect(box(`Reporte A ${id}`)).not.toBeChecked();
+  await picker.getByRole("button", { name: "Todas" }).click();
+  await box(`Reporte viejo ${id}`).uncheck();
+  await expect(picker.getByText("2 entradas seleccionadas · 2 h (2.00 h)")).toBeVisible();
+  await picker.getByRole("button", { name: "Crear borrador" }).click();
+
+  // The draft holds the two entries; the other one is offered, unticked.
+  await expect(page).toHaveURL(/\/reportes\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  const draft = page.locator("form").filter({ visible: true, hasText: "Guardar cambios" });
+  await expect(page.getByRole("heading", { level: 1, name: client })).toBeVisible();
+  await expect(page.getByText("Borrador", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(draft.getByRole("checkbox", { name: new RegExp(`Reporte A ${id}`) })).toBeChecked();
+  await expect(draft.getByRole("checkbox", { name: new RegExp(`Reporte viejo ${id}`) })).not.toBeChecked();
+
+  // Add the old entry and save: the header total follows.
+  await draft.getByRole("checkbox", { name: new RegExp(`Reporte viejo ${id}`) }).check();
+  await draft.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Borrador guardado.")).toBeVisible();
+  await expect(page.getByText(/Total 3 h \(3\.00 h\)/).filter({ visible: true })).toBeVisible();
+
+  // It shows in the list, filtered by status.
+  await page.goto("/reportes?status=draft");
+  const row = page.getByRole("listitem").filter({ hasText: client });
+  await expect(row).toContainText("3.00 h");
+  await expect(row).toContainText("Total al enviar");
+
+  // Discard: back to the list, and the entries are unsent again.
+  await row.getByRole("link").click();
+  await expect(page).toHaveURL(/\/reportes\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  await page.getByRole("button", { name: "Descartar borrador" }).filter({ visible: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Descartar" }).click();
+  await expect(page).toHaveURL(/\/reportes$/);
+  await expect(page.getByRole("listitem").filter({ hasText: client })).toHaveCount(0);
+
+  await page.goto("/reportes/nuevo");
+  await expect(page.getByRole("link", { name: new RegExp(client) })).toContainText("3 entradas sin enviar");
+
+  // Archive the client so runs don't pile up active clients.
+  await page.goto("/clientes");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: client })
+    .getByRole("button", { name: `Archivar: ${client}` })
+    .click();
+  await expect(page.getByRole("button", { name: `Archivar: ${client}` })).toHaveCount(0);
+});

@@ -87,7 +87,84 @@
   },
   "reports": {
     "title": "Reportes",
-    "empty": "Aún no hay reportes."
+    "detailTitle": "Reporte",
+    "new": "Nuevo reporte",
+    "backToList": "Reportes",
+    "empty": "Aún no hay reportes. Crea uno con las horas sin enviar de un cliente.",
+    "emptyFiltered": "No hay reportes con estos filtros.",
+    "filters": {
+      "label": "Filtros de reportes",
+      "client": "Cliente",
+      "allClients": "Todos los clientes",
+      "archivedClient": "{name} (archivado)",
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "apply": "Aplicar",
+      "clear": "Quitar filtros"
+    },
+    "status": {
+      "draft": "Borrador",
+      "sent": "Pendiente",
+      "approved": "Aprobado",
+      "changes_requested": "Cambios solicitados",
+      "cancelled": "Cancelado"
+    },
+    "list": {
+      "period": "{from} – {to}",
+      "noEntries": "Sin entradas",
+      "hours": "{hours} h",
+      "noTotal": "Total al enviar",
+      "sentOn": "Enviado el {date}",
+      "decidedOn": "Decidido el {date}"
+    },
+    "newReport": {
+      "title": "Nuevo reporte",
+      "back": "Reportes",
+      "pickClient": "¿Para qué cliente?",
+      "unsent": "{count, plural, one {# entrada sin enviar} other {# entradas sin enviar}} · {duration}",
+      "nothingUnsent": "Sin horas por enviar",
+      "noClients": "Primero crea un cliente y registra sus horas.",
+      "goToClients": "Ir a Clientes",
+      "changeClient": "Cambiar cliente",
+      "noUnsent": "Este cliente no tiene horas sin enviar.",
+      "pickEntries": "Todas las horas sin enviar están marcadas. Ajusta la selección y crea el borrador.",
+      "create": "Crear borrador"
+    },
+    "draft": {
+      "intro": "Marca las entradas que van en este reporte. Las desmarcadas quedan sin enviar.",
+      "total": "Total {duration} ({hours} h)",
+      "empty": "Este borrador no tiene entradas y el cliente no tiene horas sin enviar.",
+      "archivedClient": "Este cliente está archivado.",
+      "save": "Guardar cambios",
+      "saved": "Borrador guardado.",
+      "discard": "Descartar borrador",
+      "discardTitle": "¿Descartar este borrador?",
+      "discardBody": "El borrador se elimina y sus entradas vuelven a quedar sin enviar.",
+      "discardConfirm": "Descartar"
+    },
+    "picker": {
+      "quickSelect": "Seleccionar",
+      "all": "Todas",
+      "none": "Ninguna",
+      "ranges": {
+        "thisWeek": "Esta semana",
+        "lastWeek": "Semana pasada",
+        "thisMonth": "Este mes",
+        "lastMonth": "Mes pasado"
+      },
+      "from": "Desde",
+      "to": "Hasta",
+      "selectRange": "Seleccionar rango",
+      "selected": "{count, plural, =0 {Ninguna entrada seleccionada} one {# entrada seleccionada} other {# entradas seleccionadas}} · {duration} ({hours} h)",
+      "working": "Guardando…"
+    },
+    "errors": {
+      "notFound": "Este reporte ya no existe.",
+      "notDraft": "Este reporte ya se envió y sus entradas ya no se pueden cambiar.",
+      "clientNotAvailable": "Ese cliente ya no está disponible (puede estar archivado).",
+      "noEntries": "Selecciona al menos una entrada.",
+      "entriesUnavailable": "Algunas entradas ya no están disponibles: se borraron o están en otro reporte. La lista se actualizó."
+    }
   },
   "clients": {
     "title": "Clientes",
