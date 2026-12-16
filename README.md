@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-Phases 0–7 of `docs/plan.md` are done, plus the first part of Phase 8 (report drafts) (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate). See the plan for what's next.
+Phases 0–7 of `docs/plan.md` are done, plus the first two parts of Phase 8 (report drafts, preview and send) (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate). See the plan for what's next.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ Emails: every template with sample data is at http://localhost:3000/dev/emails w
 
 Exchange rate: `FX_PROVIDER=fake` returns a fixed 18.4930. `pnpm fx:check` fetches the latest FIX rate from Banxico with `BANXICO_TOKEN` (it ignores `FX_PROVIDER`), to compare with Banxico's page.
 
-Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`. The app under test never uses Gmail: with `MAIL_TRANSPORT=smtp` it switches to the console transport (stop your own `pnpm dev` first, since a running server is reused as is).
 
 ## Documentation
 

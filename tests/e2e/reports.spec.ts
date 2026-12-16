@@ -98,3 +98,59 @@ test("create, edit and discard a report draft", async ({ page }, testInfo) => {
     .click();
   await expect(page.getByRole("button", { name: `Archivar: ${client}` })).toHaveCount(0);
 });
+
+test("preview and send a report", async ({ page }, testInfo) => {
+  const id = `${testInfo.project.name} ${Date.now()}`;
+  const client = `Cliente Envío ${id}`;
+  await createClient(page, client);
+  await page.goto("/horas");
+  await createEntry(page, client, ownerDate(new Date()), `Envío ACME-7 ${id}`);
+
+  await page.goto("/reportes/nuevo");
+  await page.getByRole("link", { name: new RegExp(client) }).click();
+  await page
+    .locator("form")
+    .filter({ visible: true, hasText: "Seleccionar" })
+    .getByRole("button", { name: "Crear borrador" })
+    .click();
+  await expect(page).toHaveURL(/\/reportes\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  const reportUrl = page.url();
+
+  // Preview: the rate, the breakdown and the real email. 1 h × USD 40 × 18.4930 + 16% IVA.
+  await page.getByRole("link", { name: "Vista previa y envío" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/enviar$/, { timeout: 15_000 });
+  await expect(page.getByText(/Tipo de cambio FIX del \d{2}\/\d{2}\/\d{4}: \d+\.\d{4}/)).toBeVisible();
+  await expect(page.getByText("$858.08 MXN").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/Asunto: Horas para revisión: Cliente Envío/)).toBeVisible();
+  await expect(
+    page.frameLocator('iframe[title="Vista previa del correo"]').getByText(`Envío ACME-7 ${id}`),
+  ).toBeVisible();
+
+  // Send, after confirming.
+  await page.getByRole("button", { name: "Enviar reporte" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("ana@example.com");
+  await expect(dialog).toContainText("$858.08 MXN");
+  await dialog.getByRole("button", { name: "Enviar", exact: true }).click();
+
+  // The report is pending, with its snapshot; the email went out.
+  await expect(page).toHaveURL(reportUrl, { timeout: 15_000 });
+  await expect(page.getByText("Pendiente", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/Enviado a Ana Revisora \(ana@example\.com\)/)).toBeVisible();
+  await expect(page.getByText("El correo no se envió")).toHaveCount(0);
+  await expect(page.getByText("$858.08 MXN").filter({ visible: true })).toBeVisible();
+
+  // Its entry is locked on /horas.
+  await page.goto("/horas");
+  const row = page.getByRole("listitem").filter({ hasText: `Envío ACME-7 ${id}` });
+  await expect(row).toContainText("Pendiente");
+
+  // The report stays pending (cancelling comes with the report detail); archive the client.
+  await page.goto("/clientes");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: client })
+    .getByRole("button", { name: `Archivar: ${client}` })
+    .click();
+  await expect(page.getByRole("button", { name: `Archivar: ${client}` })).toHaveCount(0);
+});

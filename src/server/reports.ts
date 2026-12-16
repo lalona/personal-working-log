@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNull, max, min, notInArray, or, sql, sum } from "drizzle-orm";
 import { db } from "@/db/client";
-import { clients, reportRevisions, reports, timeEntries } from "@/db/schema";
+import { clients, reportRevisionItems, reportRevisions, reports, timeEntries } from "@/db/schema";
 import type { ReportStatus } from "@/domain/entry-status";
 import type { ReportFilters } from "@/domain/reports";
 
@@ -15,7 +15,11 @@ export type ReportErrorCode =
   /** No entries were chosen. */
   | "noEntries"
   /** Some entry no longer exists, belongs to another client, or is in another report. */
-  | "entriesUnavailable";
+  | "entriesUnavailable"
+  /** The entries or the client changed after the preview was shown: preview again. */
+  | "changedSincePreview"
+  /** The report isn't pending (sent and waiting for the reviewer). */
+  | "notPending";
 
 export class ReportError extends Error {
   constructor(readonly code: ReportErrorCode) {
@@ -24,7 +28,7 @@ export class ReportError extends Error {
   }
 }
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** An entry as the report pages show it. */
 export type ReportEntry = {
@@ -36,7 +40,7 @@ export type ReportEntry = {
   description: string;
 };
 
-const entryColumns = {
+export const entryColumns = {
   id: timeEntries.id,
   workDate: timeEntries.workDate,
   minutes: timeEntries.minutes,
@@ -45,13 +49,13 @@ const entryColumns = {
   description: timeEntries.description,
 };
 
-function toReportEntry(row: ReportEntry): ReportEntry {
+export function toReportEntry(row: ReportEntry): ReportEntry {
   // Postgres returns "09:00:00"; the pages show "09:00".
   return { ...row, startTime: row.startTime?.slice(0, 5) ?? null, endTime: row.endTime?.slice(0, 5) ?? null };
 }
 
 /** Oldest first, as the report and its email list them. */
-const chronological = [asc(timeEntries.workDate), asc(timeEntries.createdAt), asc(timeEntries.id)];
+export const chronological = [asc(timeEntries.workDate), asc(timeEntries.createdAt), asc(timeEntries.id)];
 
 function unique(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -61,7 +65,7 @@ function unique(ids: readonly string[]): string[] {
  * Locks the report for the rest of the transaction and checks it's still a draft.
  * Reports are locked before their entries, in the same order as entry edits use.
  */
-async function lockDraft(tx: Tx, id: string) {
+export async function lockDraft(tx: Tx, id: string) {
   const [report] = await tx.select().from(reports).where(eq(reports.id, id)).for("update");
   if (!report) throw new ReportError("notFound");
   if (report.status !== "draft") throw new ReportError("notDraft");
@@ -190,7 +194,36 @@ export type ReportDetail = {
   client: { id: string; name: string; jiraBaseUrl: string | null; archived: boolean };
   /** The entries linked to the report now, oldest first. */
   entries: ReportEntry[];
+  /** The latest send, with its snapshot. null for a draft. */
+  revision: RevisionDetail | null;
 };
+
+/** An entry as it was sent: a snapshot that never changes. */
+export type RevisionItem = { workDate: string; minutes: number; description: string };
+
+export type RevisionDetail = typeof reportRevisions.$inferSelect & {
+  /** In the order they were sent (oldest first). */
+  items: RevisionItem[];
+};
+
+/** One send of a report, with its entries as they were sent. */
+export async function getRevision(reportId: string, revision: number): Promise<RevisionDetail | null> {
+  const [row] = await db
+    .select()
+    .from(reportRevisions)
+    .where(and(eq(reportRevisions.reportId, reportId), eq(reportRevisions.revision, revision)));
+  if (!row) return null;
+  const items = await db
+    .select({
+      workDate: reportRevisionItems.workDate,
+      minutes: reportRevisionItems.minutes,
+      description: reportRevisionItems.description,
+    })
+    .from(reportRevisionItems)
+    .where(eq(reportRevisionItems.revisionId, row.id))
+    .orderBy(asc(reportRevisionItems.position));
+  return { ...row, items };
+}
 
 export async function getReport(id: string): Promise<ReportDetail | null> {
   const [row] = await db
@@ -227,6 +260,7 @@ export async function getReport(id: string): Promise<ReportDetail | null> {
       archived: row.archivedAt !== null,
     },
     entries: entries.map(toReportEntry),
+    revision: row.currentRevision > 0 ? await getRevision(row.id, row.currentRevision) : null,
   };
 }
 

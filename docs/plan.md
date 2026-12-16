@@ -340,8 +340,8 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 - [x] **`/reportes`:** list with status badge, client, period, hours, total MXN, sent date and decision date. Filter by status and client
 - [x] **New report:** pick a client to see its unsent entries (all checked by default), with quick ranges (*esta semana*, *semana pasada*, *este mes*, *mes pasado*, custom). Saving creates a **draft** and links the entries
 - [x] **Draft:** add or remove entries, or discard (which unlinks the entries)
-- [ ] **Preview:** renders the real `ReportEmail` with live totals and the current FIX (*Tipo de cambio FIX del 11/12/2026: 18.4930*). If FX fails, show a required manual rate field (4 decimals)
-- [ ] **Send** (server action):
+- [x] **Preview:** renders the real `ReportEmail` with live totals and the current FIX (*Tipo de cambio FIX del 11/12/2026: 18.4930*). If FX fails, show a required manual rate field (4 decimals)
+- [x] **Send** (server action):
   1. In a transaction: check that the entries still belong to this draft and to the client. Create revision N+1 with every snapshot, the FX value and source, totals from `calculateTotals`, items and token. Set the report to `sent` and `current_revision = N+1`
   2. After the commit, send the email and record `email_sent_ok`
   3. If the email fails, the report detail shows **"El correo no se envió"** with a **Reintentar envío** button

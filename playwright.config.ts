@@ -12,6 +12,21 @@ function clientIp() {
   return { "x-forwarded-for": `10.${part()}.${part()}.${part()}` };
 }
 
+/**
+ * The app under test never sends real email: with MAIL_TRANSPORT=smtp in .env it uses the
+ * console transport instead (Mailpit stays Mailpit). Reports are emailed to their reviewer,
+ * so a test that sends one would otherwise reach a real inbox. A server you started
+ * yourself is reused as is, so stop your own `pnpm dev` first if it uses smtp.
+ */
+function e2eMailTransport(): "mailpit" | "console" {
+  try {
+    process.loadEnvFile(".env");
+  } catch {
+    // CI sets the variables directly.
+  }
+  return process.env.MAIL_TRANSPORT === "mailpit" ? "mailpit" : "console";
+}
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -47,5 +62,7 @@ export default defineConfig({
     url: `${baseURL}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Variables already set win over .env in Next.js, so this overrides MAIL_TRANSPORT.
+    env: { MAIL_TRANSPORT: e2eMailTransport() },
   },
 });
