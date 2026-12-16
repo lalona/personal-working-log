@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatFx, formatMXN, formatPercent, formatUSD } from "@/domain/format";
+import { formatDate, formatDateTime, formatFx, formatMXN, formatPercent, formatUSD } from "@/domain/format";
 
 describe("formatMXN", () => {
   it.each([
@@ -81,5 +81,15 @@ describe("formatPercent", () => {
     ["8.25", "8.25%"],
   ])("%s → %s", (input, expected) => {
     expect(formatPercent(input)).toBe(expected);
+  });
+});
+
+describe("formatDateTime", () => {
+  it("shows the moment in the given time zone, 24-hour clock", () => {
+    const at = new Date("2026-12-16T22:05:00Z");
+    expect(formatDateTime(at, "America/Denver")).toBe("16/12/2026 15:05");
+    expect(formatDateTime(at, "America/Mexico_City")).toBe("16/12/2026 16:05");
+    expect(formatDateTime(new Date("2026-12-17T06:30:00Z"), "America/Denver")).toBe("16/12/2026 23:30");
+    expect(formatDateTime(new Date("2026-12-17T07:00:00Z"), "America/Denver")).toBe("17/12/2026 00:00");
   });
 });

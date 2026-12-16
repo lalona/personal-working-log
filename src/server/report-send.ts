@@ -52,7 +52,7 @@ function totalMinutesOf(entries: { minutes: number }[]): number {
   return entries.reduce((sum, entry) => sum + entry.minutes, 0);
 }
 
-function reviewUrl(token: string): string {
+export function reviewUrl(token: string): string {
   return `${getEnv().APP_URL}/r/${token}`;
 }
 
@@ -262,7 +262,7 @@ export async function revisionEmailData(revision: RevisionDetail): Promise<Repor
 }
 
 /** Emails a revision to its reviewer and records whether it went out. */
-async function deliverRevisionEmail(revisionId: string): Promise<SendResult> {
+export async function deliverRevisionEmail(revisionId: string): Promise<SendResult> {
   const [ref] = await db
     .select({ reportId: reportRevisions.reportId, revision: reportRevisions.revision })
     .from(reportRevisions)

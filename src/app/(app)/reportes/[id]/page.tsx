@@ -10,9 +10,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { todayIn } from "@/domain/dates";
 import { formatDuration, toDecimalHours } from "@/domain/duration";
 import { UUID_PATTERN } from "@/domain/entry-filters";
-import { formatDate } from "@/domain/format";
+import { formatDate, formatDateTime } from "@/domain/format";
+import { buildTimeline } from "@/domain/timeline";
 import { periodOf } from "@/domain/reports";
 import { cn } from "@/lib/utils";
+import { getReportHistory } from "@/server/report-followup";
 import { getReport, listUnsentEntries, type ReportDetail } from "@/server/reports";
 import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
@@ -21,6 +23,7 @@ import { EntryPicker } from "../entry-picker";
 import { REPORT_STATUS_STYLES } from "../report-status";
 import { TotalsBreakdown } from "../totals-breakdown";
 import { DiscardDraftButton } from "./discard-draft-button";
+import { PendingActions } from "./pending-actions";
 import { RetryEmailButton } from "./retry-email-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -123,10 +126,21 @@ async function Draft({ report }: { report: ReportDetail }) {
 
 /** Sent, approved, changed or cancelled reports: what was sent, from the saved snapshot. */
 async function ReportSummary({ report }: { report: ReportDetail }) {
-  const [t, settings] = await Promise.all([getTranslations("reports.detail"), getSettings()]);
+  const [t, settings, history] = await Promise.all([
+    getTranslations("reports.detail"),
+    getSettings(),
+    getReportHistory(report.id),
+  ]);
   const revision = report.revision;
   if (!revision) notFound();
   const minutes = revision.totalMinutes;
+  const timeline = buildTimeline(
+    history.revisions,
+    history.emails.flatMap((email) => (email.revisionId ? [{ ...email, revisionId: email.revisionId }] : [])),
+    report.status === "cancelled" ? report.updatedAt : null,
+  );
+  const when = (at: Date) => formatDateTime(at, settings.timezone);
+  const showRevision = history.revisions.length > 1;
 
   return (
     <div className="space-y-6">
@@ -152,8 +166,11 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
             email: revision.reviewerEmail,
             date: formatDate(todayIn(settings.timezone, revision.sentAt), "es"),
           })}
+          {revision.remindersSent > 0 && <> · {t("remindersSent", { count: revision.remindersSent })}</>}
         </p>
       </div>
+
+      {report.status === "sent" && <PendingActions reportId={report.id} />}
 
       {report.status === "sent" && !revision.emailSentOk && (
         <div
@@ -202,6 +219,65 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
           ))}
         </ul>
       </div>
+
+      <section aria-labelledby="timeline-title" className="space-y-2">
+        <h2 id="timeline-title" className="font-medium">
+          {t("timelineTitle")}
+        </h2>
+        <ol className="space-y-3 border-l pl-4">
+          {timeline.map((event, index) => (
+            <li key={index} className="relative text-sm">
+              <span
+                aria-hidden
+                className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-foreground/60"
+              />
+              <p>
+                {event.kind === "approved" || event.kind === "changes_requested"
+                  ? t(`timeline.${event.kind}`, { name: event.by ?? t("timeline.unknownName") })
+                  : t(`timeline.${event.kind}`)}
+                {showRevision && (
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {t("timeline.revision", { number: event.revision })}
+                  </span>
+                )}
+              </p>
+              <p className="text-muted-foreground tabular-nums">{when(event.at)}</p>
+              {event.kind === "changes_requested" && event.comment && (
+                <blockquote className="mt-1 border-l-2 pl-3 whitespace-pre-line">{event.comment}</blockquote>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="emails-title" className="space-y-2">
+        <h2 id="emails-title" className="font-medium">
+          {t("emailsTitle")}
+        </h2>
+        <ul className="divide-y rounded-lg border text-sm">
+          {history.emails.map((email) => (
+            <li key={email.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-3">
+              <span className="font-medium">{t(`emailKinds.${email.kind}`)}</span>
+              <span
+                className={cn(
+                  "text-xs font-medium",
+                  email.status === "sent" ? "text-emerald-700" : "text-destructive",
+                )}
+              >
+                {t(`emailStatus.${email.status}`)}
+              </span>
+              <span className="basis-full break-all text-muted-foreground">
+                {t("emailTo", { to: email.to })} ·{" "}
+                <span className="tabular-nums">{when(email.createdAt)}</span>
+              </span>
+              {email.error && (
+                <span className="basis-full text-xs break-words text-destructive">{email.error}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
