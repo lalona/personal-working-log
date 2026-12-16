@@ -62,10 +62,16 @@ export function HoursView({
   clients,
   entries,
   today,
+  summary,
+  filtered,
 }: {
   clients: ClientOption[];
   entries: EntryView[];
   today: string;
+  /** The range and its total, e.g. "01/12/2026 – 16/12/2026 · 3 entradas · Total 2 h (2.00 h)". */
+  summary: string;
+  /** True when the URL has filters: changes the empty message. */
+  filtered: boolean;
 }) {
   const t = useTranslations("hours");
   const [editorOpen, setEditorOpen] = useState(false);
@@ -88,7 +94,9 @@ export function HoursView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{t("range")}</p>
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {summary}
+        </p>
         <Button onClick={() => openEditor(null)} disabled={clients.length === 0}>
           <PlusIcon aria-hidden />
           {t("new")}
@@ -97,7 +105,7 @@ export function HoursView({
 
       {entries.length === 0 ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          {t("empty")}
+          {filtered ? t("emptyFiltered") : t("empty")}
         </p>
       ) : (
         groupByDay(entries).map((day) => (

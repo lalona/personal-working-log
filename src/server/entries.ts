@@ -1,7 +1,14 @@
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lte, or, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { clients, reports, timeEntries } from "@/db/schema";
-import { entryStatus, isEntryEditable, type EntryStatus, type ReportStatus } from "@/domain/entry-status";
+import type { EntryFilters } from "@/domain/entry-filters";
+import {
+  entryStatus,
+  isEntryEditable,
+  reportStatusesFor,
+  type EntryStatus,
+  type ReportStatus,
+} from "@/domain/entry-status";
 import type { EntryInput } from "@/domain/forms";
 
 /** Why a change to an entry was refused. The UI shows a Spanish message for each. */
@@ -108,8 +115,18 @@ export type EntryListItem = {
   inReport: boolean;
 };
 
-/** Entries from `fromDate` on (any client), newest day first, then newest entry first. */
-export async function listEntries({ fromDate }: { fromDate: string }): Promise<EntryListItem[]> {
+/** SQL condition for entries with `status`, which comes from their report (if any). */
+function statusCondition(status: EntryStatus): SQL | undefined {
+  const { reportStatuses, includesNoReport } = reportStatusesFor(status);
+  const inStatuses = inArray(reports.status, reportStatuses);
+  return includesNoReport ? or(isNull(timeEntries.reportId), inStatuses) : inStatuses;
+}
+
+/**
+ * Entries between `from` and `to` (both included), optionally for one client and one
+ * status. Newest day first, then newest entry first.
+ */
+export async function listEntries({ from, to, clientId, status }: EntryFilters): Promise<EntryListItem[]> {
   const rows = await db
     .select({
       id: timeEntries.id,
@@ -127,7 +144,14 @@ export async function listEntries({ fromDate }: { fromDate: string }): Promise<E
     .from(timeEntries)
     .innerJoin(clients, eq(clients.id, timeEntries.clientId))
     .leftJoin(reports, eq(reports.id, timeEntries.reportId))
-    .where(gte(timeEntries.workDate, fromDate))
+    .where(
+      and(
+        gte(timeEntries.workDate, from),
+        lte(timeEntries.workDate, to),
+        clientId ? eq(timeEntries.clientId, clientId) : undefined,
+        status ? statusCondition(status) : undefined,
+      ),
+    )
     .orderBy(desc(timeEntries.workDate), desc(timeEntries.createdAt));
 
   return rows.map(({ reportId, reportStatus, startTime, endTime, ...row }) => ({

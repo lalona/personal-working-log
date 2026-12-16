@@ -1,9 +1,14 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { createOwnerMagicLink } from "./helpers/owner-link";
 
+// The laptop gets a user agent no other session uses, so the phone can pick its session
+// without touching the owner session the other tests share (they run in parallel).
+const LAPTOP_UA =
+  "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0";
+
 /** A new browser (no shared cookies) signed in as the owner. */
-async function signedInBrowser(browser: Browser) {
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+async function signedInBrowser(browser: Browser, userAgent?: string) {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, userAgent });
   const page = await context.newPage();
   await page.goto(await createOwnerMagicLink());
   await expect(page).toHaveURL(/\/horas$/);
@@ -15,20 +20,25 @@ test("signing out one device from another", async ({ browser }, testInfo) => {
   // itself, the "other most recent device" could be the other copy's session.
   test.skip(testInfo.project.name !== "desktop", "Runs once, in the desktop project");
 
-  const laptop = await signedInBrowser(browser);
+  const laptop = await signedInBrowser(browser, LAPTOP_UA);
   const phone = await signedInBrowser(browser);
 
   // Both stay signed in.
   await laptop.page.goto("/reportes");
   await expect(laptop.page.getByRole("heading", { level: 1, name: "Reportes" })).toBeVisible();
 
-  // The phone signs the laptop out: the laptop's session is the other most recent one.
+  // The phone signs the laptop out. Most recent first, so a leftover laptop session
+  // from an earlier failed run can't come before this one.
   await phone.page.goto("/ajustes/dispositivos");
   await expect(phone.page.getByText("Este dispositivo")).toBeVisible();
-  const items = phone.page.getByRole("listitem").filter({ hasNot: phone.page.getByText("Este dispositivo") });
-  const countBefore = await items.count();
-  await items.first().getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(items).toHaveCount(countBefore - 1);
+  const laptops = phone.page
+    .getByRole("listitem")
+    .filter({ hasText: "Opera" })
+    .filter({ hasText: "ChromeOS" });
+  const countBefore = await laptops.count();
+  expect(countBefore).toBeGreaterThan(0);
+  await laptops.first().getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(laptops).toHaveCount(countBefore - 1);
 
   // The laptop is back at the login page; the phone is still signed in.
   await laptop.page.goto("/horas");

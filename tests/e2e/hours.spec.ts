@@ -24,7 +24,7 @@ test("start/end entry: preview, Jira link, edit and delete", async ({ page }, te
   await page.goto("/horas");
 
   await page.getByRole("button", { name: "Nueva entrada" }).click();
-  await page.getByLabel("Cliente").selectOption({ label: "Acme Corp" });
+  await page.getByRole("dialog").getByLabel("Cliente").selectOption({ label: "Acme Corp" });
   await page.getByRole("radio", { name: "Inicio / fin" }).click();
   await page.getByLabel("Inicio").fill("09:00");
   await page.getByLabel("Fin").fill("10:08");
