@@ -1,0 +1,32 @@
+{
+  "app": {
+    "name": "Registro de horas",
+    "description": "Registro de horas de trabajo por cliente"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "hours": "Horas",
+    "reports": "Reportes",
+    "clients": "Clientes",
+    "settings": "Ajustes"
+  },
+  "hours": {
+    "title": "Horas",
+    "empty": "Aún no has registrado horas."
+  },
+  "reports": {
+    "title": "Reportes",
+    "empty": "Aún no hay reportes."
+  },
+  "clients": {
+    "title": "Clientes",
+    "empty": "Aún no hay clientes."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "empty": "Aquí podrás configurar la aplicación."
+  },
+  "email": {
+    "reviewButton": "Revisar y aprobar"
+  }
+}

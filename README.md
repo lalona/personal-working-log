@@ -4,9 +4,20 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-**The plan is ready. Implementation hasn't started.**
+**Phase 0 (project setup) is done.** Next is Phase 1 of `docs/plan.md`.
 
-To start building, open this repo in Claude Code and ask it to start Phase 0 of `docs/plan.md`. First complete the owner setup checklist at the top of the plan.
+## Run locally
+
+Requires Node 24+, pnpm and Docker Desktop.
+
+```bash
+cp .env.example .env     # then fill in BETTER_AUTH_SECRET, OWNER_EMAIL and CRON_SECRET
+pnpm install
+docker compose up -d     # Postgres + Mailpit (http://localhost:8025)
+pnpm dev                 # http://localhost:3000
+```
+
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
 
 ## Documentation
 

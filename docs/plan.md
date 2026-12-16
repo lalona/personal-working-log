@@ -207,16 +207,16 @@ Size: **S** = a few hours, **M** = about a day, **L** = more than a day.
 
 ### Phase 0: Project setup (S)
 
-- [ ] Scaffold Next.js with TypeScript, App Router, `src/` dir, ESLint and Tailwind, using pnpm
-- [ ] Turn on TypeScript strict mode, add the `@/` path alias, add Prettier
-- [ ] Initialize shadcn/ui and add the base components: button, input, textarea, select, dialog/sheet, table, badge, card, form, dropdown-menu, sonner (toasts), tabs
-- [ ] Set up next-intl with `es` as the only UI locale, `messages/es.json`, and `messages/en.json` for email texts
-- [ ] `src/env.ts`: validate every variable from the table above with zod, and write `.env.example`
-- [ ] `docker-compose.yml` with **Postgres** and **Mailpit** (SMTP on 1025, web UI on 8025)
-- [ ] Vitest config (unit + integration), Playwright config
-- [ ] Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`
-- [ ] GitHub Actions CI: install, lint, typecheck, unit tests, build
-- [ ] App shell in Spanish: top nav on desktop, bottom nav on mobile (Horas · Reportes · Clientes · Ajustes), empty pages
+- [x] Scaffold Next.js with TypeScript, App Router, `src/` dir, ESLint and Tailwind, using pnpm
+- [x] Turn on TypeScript strict mode, add the `@/` path alias, add Prettier
+- [x] Initialize shadcn/ui and add the base components: button, input, textarea, select, dialog/sheet, table, badge, card, form, dropdown-menu, sonner (toasts), tabs (the current shadcn style has no `form` component: forms use `field` + `label`)
+- [x] Set up next-intl with `es` as the only UI locale, `messages/es.json`, and `messages/en.json` for email texts
+- [x] `src/env.ts`: validate every variable from the table above with zod, and write `.env.example`
+- [x] `docker-compose.yml` with **Postgres** and **Mailpit** (SMTP on 1025, web UI on 8025)
+- [x] Vitest config (unit + integration), Playwright config
+- [x] Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`
+- [x] GitHub Actions CI: install, lint, typecheck, unit tests, build
+- [x] App shell in Spanish: top nav on desktop, bottom nav on mobile (Horas · Reportes · Clientes · Ajustes), empty pages
 
 **Acceptance:** `docker compose up -d && pnpm dev` shows the Spanish shell on desktop and phone sizes. All scripts pass. CI is green.
 
