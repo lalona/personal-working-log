@@ -16,6 +16,33 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pwl
+          POSTGRES_PASSWORD: pwl
+          POSTGRES_DB: pwl
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pwl -d pwl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Placeholder values: CI never sends email or calls Banxico.
+    env:
+      DATABASE_URL: postgres://pwl:pwl@localhost:5432/pwl
+      TEST_DATABASE_URL: postgres://pwl:pwl@localhost:5432/pwl_test
+      APP_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      OWNER_EMAIL: owner@example.com
+      MAIL_TRANSPORT: console
+      FX_PROVIDER: fake
+      CRON_SECRET: ci-only-cron-secret
+
     steps:
       - uses: actions/checkout@v7
 
@@ -32,6 +59,12 @@ jobs:
 
       - run: pnpm typecheck
 
-      - run: pnpm test:unit
+      - name: Create the test database
+        run: psql postgres://pwl:pwl@localhost:5432/pwl -c "CREATE DATABASE pwl_test"
+
+      - name: Migrate and seed a fresh database
+        run: pnpm db:migrate && pnpm db:seed
+
+      - run: pnpm test
 
       - run: pnpm build

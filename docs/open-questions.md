@@ -16,12 +16,12 @@ Each open question has a suggested default. **The default will be used in the pl
 | Q11 | Should the app show **when the reviewer opened** the link? | Yes, record when the approval link was first opened. No tracking of email opens |
 | Q18 | **Reminder timing:** after how many days, and how many reminders? | One automatic reminder after 3 days |
 | Q19 | **Sign-in length:** 90 days per device, renewed with use, OK? | Yes |
-| Q20 | **Hours per ticket:** if one entry mentions two tickets (for example "ABC-1 and ABC-2", 1 h), how should its time count in the per-ticket summary? | Split evenly (30 min each), so the summary always adds up to the total |
 
 ## Answered
 
 | # | Question | Answer | Date |
 |---|---|---|---|
+| Q20 | Hours per ticket when one entry mentions several tickets? | Split evenly, in whole minutes (D17) | 2026-12-16 |
 | Q1 | Do you own a domain for sending email? | No. Send from Gmail (D5) | 2026-12-13 |
 | Q2 | How do you want to log in? | Magic link, with each device remembered (D7) | 2026-12-13 |
 | Q3 | How do you enter time? | 15-minute chunks, or start and end time rounded to the nearest 15 min (D8) | 2026-12-13 |

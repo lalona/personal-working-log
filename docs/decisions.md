@@ -4,6 +4,7 @@ Newest first. **Decided** means agreed by the owner. **Proposed** means suggeste
 
 | # | Date | Decision | Status | Why |
 |---|---|---|---|---|
+| D17 | 2026-12-16 | **Hours per ticket:** an entry that mentions several tickets splits its time evenly between them, in **whole minutes**. Leftover minutes go one each to the first tickets (15 min over 2 tickets → 8 + 7) | Decided | The per-ticket summary always adds up exactly to the total, with no fractional minutes (answers Q20) |
 | D16 | 2026-12-13 | Libraries for the build: **Better Auth** (magic link + device sessions), **Drizzle ORM**, **Neon**, **Nodemailer**, **React Email**, **next-intl**, **decimal.js**, **shadcn/ui**. Details are in [plan.md](plan.md#tech-stack) | Proposed | Each one covers a requirement directly. Better Auth's team now maintains Auth.js and recommends Better Auth for new projects |
 | D15 | 2026-12-13 | Emails go out from my **personal** Gmail | Decided | Reviewers recognize me, and their replies land in my inbox |
 | D14 | 2026-12-13 | **Tax withholdings (retenciones) are not part of the app.** I handle them myself | Decided | Keeps the app simple. The report shows subtotal, IVA and total only |
