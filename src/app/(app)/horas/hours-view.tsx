@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { LockIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CopyIcon, CopyPlusIcon, LockIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { DescriptionText } from "@/components/description-text";
+import {
+  clearNewEntryRequest,
+  getNewEntryRequest,
+  getServerNewEntryRequest,
+  subscribeNewEntryRequest,
+} from "@/lib/new-entry-request";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +32,8 @@ import { addDays } from "@/domain/dates";
 import { formatDuration, toDecimalHours } from "@/domain/duration";
 import type { EntryStatus } from "@/domain/entry-status";
 import { cn } from "@/lib/utils";
-import { deleteEntryAction } from "./actions";
+import type { DescriptionSuggestion } from "@/server/entries";
+import { deleteEntryAction, duplicateYesterdayAction } from "./actions";
 import { EntryEditor } from "./entry-editor";
 import type { ClientOption, EntryView } from "./types";
 
@@ -64,10 +71,15 @@ export function HoursView({
   today,
   summary,
   filtered,
+  suggestions,
+  yesterdayCount,
 }: {
   clients: ClientOption[];
   entries: EntryView[];
   today: string;
+  suggestions: DescriptionSuggestion[];
+  /** Entries dated yesterday that "Duplicar ayer" would copy. */
+  yesterdayCount: number;
   /** The range and its total, e.g. "01/12/2026 – 16/12/2026 · 3 entradas · Total 2 h (2.00 h)". */
   summary: string;
   /** True when the URL has filters: changes the empty message. */
@@ -76,7 +88,10 @@ export function HoursView({
   const t = useTranslations("hours");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<EntryView | null>(null);
+  const [template, setTemplate] = useState<EntryView | null>(null);
+  const [formKey, setFormKey] = useState(0);
   const [deleting, setDeleting] = useState<EntryView | null>(null);
+  const [duplicatingYesterday, setDuplicatingYesterday] = useState(false);
 
   const yesterday = addDays(today, -1);
   const dayLabel = (date: string) => {
@@ -86,9 +101,26 @@ export function HoursView({
     return label.charAt(0).toUpperCase() + label.slice(1);
   };
 
-  const openEditor = (entry: EntryView | null) => {
+  /** Opens the form: to edit `entry`, to copy `copyFrom` as a new entry, or blank. */
+  const openEditor = (entry: EntryView | null, copyFrom: EntryView | null = null) => {
+    clearNewEntryRequest();
     setEditing(entry);
+    setTemplate(copyFrom);
+    setFormKey((key) => key + 1);
     setEditorOpen(true);
+  };
+
+  // "Nueva entrada" from the top bar, the floating button or the `n` shortcut, possibly
+  // asked before this list loaded. While pending, it wins over the list's own editor.
+  const requestId = useSyncExternalStore(
+    subscribeNewEntryRequest,
+    getNewEntryRequest,
+    getServerNewEntryRequest,
+  );
+  const requested = requestId !== null;
+  const closeEditor = () => {
+    clearNewEntryRequest();
+    setEditorOpen(false);
   };
 
   return (
@@ -97,10 +129,12 @@ export function HoursView({
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
           {summary}
         </p>
-        <Button onClick={() => openEditor(null)} disabled={clients.length === 0}>
-          <PlusIcon aria-hidden />
-          {t("new")}
-        </Button>
+        {yesterdayCount > 0 && (
+          <Button variant="outline" onClick={() => setDuplicatingYesterday(true)}>
+            <CopyPlusIcon aria-hidden />
+            {t("duplicateYesterday", { count: yesterdayCount })}
+          </Button>
+        )}
       </div>
 
       {entries.length === 0 ? (
@@ -134,6 +168,12 @@ export function HoursView({
                       <Badge className={cn("border-transparent", STATUS_STYLES[entry.status])}>
                         {t(`status.${entry.status}`)}
                       </Badge>
+                      {!entry.editable && (
+                        <span className="text-muted-foreground" title={t("locked")}>
+                          <LockIcon className="size-3.5" aria-hidden />
+                          <span className="sr-only">{t("locked")}</span>
+                        </span>
+                      )}
                     </div>
                     <DescriptionText
                       text={entry.description}
@@ -141,33 +181,31 @@ export function HoursView({
                       className="text-sm"
                     />
                   </div>
-                  {entry.editable ? (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={<Button variant="ghost" size="icon" aria-label={t("entryActions")} />}
-                      >
-                        <MoreHorizontalIcon aria-hidden />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-40">
-                        <DropdownMenuItem onClick={() => openEditor(entry)}>
-                          <PencilIcon aria-hidden />
-                          {t("edit")}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onClick={() => setDeleting(entry)}>
-                          <Trash2Icon aria-hidden />
-                          {t("delete")}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ) : (
-                    <span
-                      className="flex size-8 shrink-0 items-center justify-center text-muted-foreground"
-                      title={t("locked")}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={<Button variant="ghost" size="icon" aria-label={t("entryActions")} />}
                     >
-                      <LockIcon className="size-4" aria-hidden />
-                      <span className="sr-only">{t("locked")}</span>
-                    </span>
-                  )}
+                      <MoreHorizontalIcon aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40">
+                      <DropdownMenuItem onClick={() => openEditor(null, entry)}>
+                        <CopyIcon aria-hidden />
+                        {t("duplicate")}
+                      </DropdownMenuItem>
+                      {entry.editable && (
+                        <>
+                          <DropdownMenuItem onClick={() => openEditor(entry)}>
+                            <PencilIcon aria-hidden />
+                            {t("edit")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem variant="destructive" onClick={() => setDeleting(entry)}>
+                            <Trash2Icon aria-hidden />
+                            {t("delete")}
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </li>
               ))}
             </ul>
@@ -176,17 +214,25 @@ export function HoursView({
       )}
 
       <EntryEditor
-        open={editorOpen}
-        onOpenChange={setEditorOpen}
+        open={requested || editorOpen}
+        onOpenChange={(open) => !open && closeEditor()}
         onSaved={() => {
-          setEditorOpen(false);
+          closeEditor();
           toast.success(t("saved"));
         }}
+        formKey={requested ? `request-${requestId}` : `local-${formKey}`}
         clients={clients}
-        entry={editing}
+        entry={requested ? null : editing}
+        template={requested ? null : template}
+        suggestions={suggestions}
         today={today}
       />
       <DeleteEntryDialog entry={deleting} onClose={() => setDeleting(null)} />
+      <DuplicateYesterdayDialog
+        open={duplicatingYesterday}
+        count={yesterdayCount}
+        onClose={() => setDuplicatingYesterday(false)}
+      />
     </div>
   );
 }
@@ -220,6 +266,46 @@ function DeleteEntryDialog({ entry, onClose }: { entry: EntryView | null; onClos
           <DialogClose render={<Button variant="outline" />}>{tCommon("cancel")}</DialogClose>
           <Button variant="destructive" onClick={confirm} disabled={pending}>
             {t("delete")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DuplicateYesterdayDialog({
+  open,
+  count,
+  onClose,
+}: {
+  open: boolean;
+  count: number;
+  onClose: () => void;
+}) {
+  const t = useTranslations("hours");
+  const tCommon = useTranslations("common");
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () => {
+    startTransition(async () => {
+      const result = await duplicateYesterdayAction();
+      if (result.count > 0) toast.success(t("duplicatedYesterday", { count: result.count }));
+      else toast.info(t("nothingYesterday"));
+      onClose();
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-sm" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t("duplicateYesterdayTitle")}</DialogTitle>
+          <DialogDescription>{t("duplicateYesterdayBody", { count })}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>{tCommon("cancel")}</DialogClose>
+          <Button onClick={confirm} disabled={pending}>
+            {t("duplicate")}
           </Button>
         </DialogFooter>
       </DialogContent>

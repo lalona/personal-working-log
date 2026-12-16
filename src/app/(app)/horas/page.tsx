@@ -3,12 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
-import { todayIn } from "@/domain/dates";
+import { addDays, todayIn } from "@/domain/dates";
 import { formatDuration, toDecimalHours } from "@/domain/duration";
-import { activeFilterCount, parseEntryFilters } from "@/domain/entry-filters";
+import { activeFilterCount, DEFAULT_RANGE_DAYS, parseEntryFilters } from "@/domain/entry-filters";
 import { formatDate } from "@/domain/format";
 import { listClients } from "@/server/clients";
-import { listEntries } from "@/server/entries";
+import { countCopyableEntries, listEntries, recentDescriptions } from "@/server/entries";
 import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 import { HoursFilters } from "./hours-filters";
@@ -42,7 +42,12 @@ async function HoursContent({ searchParams }: { searchParams: PageProps<"/horas"
   ]);
   const today = todayIn(settings.timezone, new Date());
   const filters = parseEntryFilters(params, today);
-  const entries = await listEntries(filters);
+  const [entries, suggestions, yesterdayCount] = await Promise.all([
+    listEntries(filters),
+    // Suggestions come from the last 30 days, whatever the filters.
+    recentDescriptions(addDays(today, -(DEFAULT_RANGE_DAYS - 1))),
+    countCopyableEntries(addDays(today, -1)),
+  ]);
 
   const activeCount = activeFilterCount(filters, today);
   // Minutes are integers: a plain sum is exact.
@@ -79,6 +84,8 @@ async function HoursContent({ searchParams }: { searchParams: PageProps<"/horas"
         today={today}
         summary={summary}
         filtered={activeCount > 0}
+        suggestions={suggestions}
+        yesterdayCount={yesterdayCount}
       />
     </div>
   );

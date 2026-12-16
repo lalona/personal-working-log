@@ -19,7 +19,9 @@ jobs:
 
     services:
       postgres:
-        image: postgres:18-alpine
+        # Docker Hub's official image, through AWS's public mirror: Docker Hub rate-limits
+        # anonymous pulls from GitHub's shared runners (429 Too Many Requests).
+        image: public.ecr.aws/docker/library/postgres:18-alpine
         env:
           POSTGRES_USER: pwl
           POSTGRES_PASSWORD: pwl

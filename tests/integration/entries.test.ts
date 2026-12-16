@@ -4,7 +4,18 @@ import { db } from "@/db/client";
 import { clients, reports, timeEntries } from "@/db/schema";
 import type { ReportStatus } from "@/domain/entry-status";
 import type { EntryInput } from "@/domain/forms";
-import { createEntry, deleteEntry, EntryError, listEntries, updateEntry } from "@/server/entries";
+import { addDays, todayIn } from "@/domain/dates";
+import {
+  countCopyableEntries,
+  createEntry,
+  deleteEntry,
+  duplicateDay,
+  EntryError,
+  listEntries,
+  recentDescriptions,
+  updateEntry,
+} from "@/server/entries";
+import { getSettings } from "@/server/settings";
 
 // The server actions are called directly, like a hand-crafted request would: the session
 // check passes, and refresh() (which needs a Next.js request) does nothing.
@@ -12,7 +23,8 @@ vi.mock("@/server/session", () => ({
   requireOwnerSession: vi.fn(async () => ({ userId: "owner", sessionId: "session" })),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-const { saveEntryAction, deleteEntryAction } = await import("@/app/(app)/horas/actions");
+const { saveEntryAction, deleteEntryAction, duplicateYesterdayAction } =
+  await import("@/app/(app)/horas/actions");
 
 let acmeId = "";
 let globexId = "";
@@ -273,5 +285,83 @@ describe("listEntries", () => {
       expect(await described({ ...all, clientId: globexId, status: "pending" })).toEqual([]);
       expect(await described({ ...all, clientId: acmeId, status: "pending" })).toEqual(["enviada"]);
     });
+  });
+});
+
+describe("duplicateDay", () => {
+  const all = { from: "2026-12-01", to: "2026-12-31", clientId: null, status: null };
+
+  it("copies a day's entries as new, unsent entries, in the same order", async () => {
+    const first = await createEntry(entryInput({ workDate: "2026-12-15", description: "primera ABC-1" }));
+    await createEntry(
+      entryInput({
+        workDate: "2026-12-15",
+        clientId: globexId,
+        startTime: "09:00",
+        endTime: "10:00",
+        description: "segunda",
+      }),
+    );
+    await createEntry(entryInput({ workDate: "2026-12-14", description: "otro día" }));
+    await putInReport(first, "approved");
+
+    expect(await countCopyableEntries("2026-12-15")).toBe(2);
+    expect(await duplicateDay({ from: "2026-12-15", to: "2026-12-16" })).toBe(2);
+
+    const copies = await listEntries({ ...all, from: "2026-12-16", to: "2026-12-16" });
+    // Newest first, like the originals.
+    expect(copies.map((entry) => entry.description)).toEqual(["segunda", "primera ABC-1"]);
+    expect(copies[0]).toMatchObject({
+      clientId: globexId,
+      minutes: 60,
+      startTime: "09:00",
+      endTime: "10:00",
+    });
+    expect(copies.every((entry) => entry.status === "unsent" && !entry.inReport)).toBe(true);
+    // The originals are untouched.
+    expect(await getEntry(first)).toMatchObject({ workDate: "2026-12-15" });
+    expect((await getEntry(first))?.reportId).not.toBeNull();
+  });
+
+  it("skips entries of archived clients and copies nothing from an empty day", async () => {
+    const archivedId = await insertClient("Archivado", true);
+    await db.insert(timeEntries).values({
+      clientId: archivedId,
+      workDate: "2026-12-15",
+      minutes: 30,
+      description: "de un cliente archivado",
+    });
+    expect(await countCopyableEntries("2026-12-15")).toBe(0);
+    expect(await duplicateDay({ from: "2026-12-15", to: "2026-12-16" })).toBe(0);
+    expect(await duplicateDay({ from: "2026-12-10", to: "2026-12-16" })).toBe(0);
+    expect(await listEntries({ ...all, from: "2026-12-16", to: "2026-12-16" })).toEqual([]);
+  });
+
+  it("duplicateYesterdayAction copies to today in the owner's time zone", async () => {
+    const settings = await getSettings();
+    const today = todayIn(settings.timezone, new Date());
+    await createEntry(entryInput({ workDate: addDays(today, -1), description: "ayer" }));
+    await createEntry(entryInput({ workDate: addDays(today, -2), description: "anteayer" }));
+
+    expect(await duplicateYesterdayAction()).toEqual({ count: 1 });
+    const copies = await listEntries({ ...all, from: today, to: today });
+    expect(copies.map((entry) => entry.description)).toEqual(["ayer"]);
+  });
+});
+
+describe("recentDescriptions", () => {
+  it("lists distinct descriptions per client since a date, most recently written first", async () => {
+    await createEntry(entryInput({ workDate: "2026-11-01", description: "vieja" }));
+    await createEntry(entryInput({ workDate: "2026-12-10", description: "repetida" }));
+    await createEntry(entryInput({ workDate: "2026-12-11", clientId: globexId, description: "repetida" }));
+    await createEntry(entryInput({ workDate: "2026-12-12", description: "reciente" }));
+    await createEntry(entryInput({ workDate: "2026-12-13", description: "repetida" }));
+
+    expect(await recentDescriptions("2026-12-01")).toEqual([
+      { clientId: acmeId, description: "repetida" },
+      { clientId: acmeId, description: "reciente" },
+      { clientId: globexId, description: "repetida" },
+    ]);
+    expect(await recentDescriptions("2026-12-01", 1)).toHaveLength(1);
   });
 });

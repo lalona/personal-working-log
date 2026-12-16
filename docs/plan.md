@@ -301,10 +301,10 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 #### Phase 5c: Fast entry (I9)
 
-- [ ] Suggestions while typing, from recent descriptions and Jira keys (last 30 days, same client)
-- [ ] **Duplicar** action on any entry, which opens the form prefilled with today's date
-- [ ] **Duplicar las entradas de ayer**, which copies yesterday's entries to today as unsent
-- [ ] A floating **+** button on mobile and the `n` keyboard shortcut on desktop
+- [x] Suggestions while typing, from recent descriptions and Jira keys (last 30 days, same client)
+- [x] **Duplicar** action on any entry (locked ones too), which opens the form prefilled with today's date
+- [x] **Duplicar las entradas de ayer**, which copies yesterday's entries to today as unsent (after a confirmation; entries of archived clients are skipped)
+- [x] A floating **+** button on mobile and the `n` keyboard shortcut on desktop, on every owner page. Desktop also gets a **Nueva entrada** button in the top bar
 
 ### Phase 6: Email infrastructure (M)
 

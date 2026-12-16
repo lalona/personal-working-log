@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, lte, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, max, or, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { clients, reports, timeEntries } from "@/db/schema";
 import type { EntryFilters } from "@/domain/entry-filters";
@@ -97,6 +97,70 @@ export async function deleteEntry(id: string): Promise<void> {
     await lockEditableEntry(tx, id);
     await tx.delete(timeEntries).where(eq(timeEntries.id, id));
   });
+}
+
+/** Entries on `date` whose client is still active: the ones duplicateDay() can copy. */
+function copyableOn(date: string) {
+  return and(eq(timeEntries.workDate, date), isNull(clients.archivedAt));
+}
+
+/** How many entries duplicateDay() would copy from `date`. */
+export async function countCopyableEntries(date: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(timeEntries)
+    .innerJoin(clients, eq(clients.id, timeEntries.clientId))
+    .where(copyableOn(date));
+  return row?.total ?? 0;
+}
+
+/**
+ * Copies the entries of `from` to `to` as new, unsent entries (same client, duration,
+ * times and description). Entries of archived clients are skipped, since archived
+ * clients get no new entries. Returns how many were copied.
+ */
+export async function duplicateDay({ from, to }: { from: string; to: string }): Promise<number> {
+  return db.transaction(async (tx) => {
+    const source = await tx
+      .select({
+        clientId: timeEntries.clientId,
+        minutes: timeEntries.minutes,
+        startTime: timeEntries.startTime,
+        endTime: timeEntries.endTime,
+        description: timeEntries.description,
+      })
+      .from(timeEntries)
+      .innerJoin(clients, eq(clients.id, timeEntries.clientId))
+      .where(copyableOn(from))
+      // Lock the clients so none is archived halfway through.
+      .for("share", { of: clients })
+      .orderBy(asc(timeEntries.createdAt), asc(timeEntries.id));
+    if (source.length === 0) return 0;
+    // One millisecond apart, so the copies list in the same order as the originals.
+    const base = Date.now();
+    await tx
+      .insert(timeEntries)
+      .values(source.map((entry, index) => ({ ...entry, workDate: to, createdAt: new Date(base + index) })));
+    return source.length;
+  });
+}
+
+/** A description used recently, for suggestions while typing. */
+export type DescriptionSuggestion = { clientId: string; description: string };
+
+/**
+ * Distinct descriptions of entries dated `since` or later, per client, most recently
+ * written first. Capped, since only the best few matches are ever shown.
+ */
+export async function recentDescriptions(since: string, limit = 300): Promise<DescriptionSuggestion[]> {
+  const lastUsed = max(timeEntries.createdAt);
+  return db
+    .select({ clientId: timeEntries.clientId, description: timeEntries.description })
+    .from(timeEntries)
+    .where(gte(timeEntries.workDate, since))
+    .groupBy(timeEntries.clientId, timeEntries.description)
+    .orderBy(desc(lastUsed))
+    .limit(limit);
 }
 
 export type EntryListItem = {

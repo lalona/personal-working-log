@@ -4,8 +4,17 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { FieldErrors } from "@/domain/forms";
 import { parseEntryForm, type EntryField } from "@/domain/forms";
-import { createEntry, deleteEntry, EntryError, updateEntry, type EntryErrorCode } from "@/server/entries";
+import { addDays, todayIn } from "@/domain/dates";
+import {
+  createEntry,
+  deleteEntry,
+  duplicateDay,
+  EntryError,
+  updateEntry,
+  type EntryErrorCode,
+} from "@/server/entries";
 import { requireOwnerSession } from "@/server/session";
+import { getSettings } from "@/server/settings";
 
 export type EntryFormState = {
   fieldErrors?: FieldErrors<EntryField>;
@@ -54,4 +63,14 @@ export async function deleteEntryAction(id: string): Promise<{ error?: EntryErro
   }
   refresh();
   return {};
+}
+
+/** Copies yesterday's entries to today ("today" in the owner's time zone). */
+export async function duplicateYesterdayAction(): Promise<{ count: number }> {
+  await requireOwnerSession();
+  const settings = await getSettings();
+  const today = todayIn(settings.timezone, new Date());
+  const count = await duplicateDay({ from: addDays(today, -1), to: today });
+  refresh();
+  return { count };
 }

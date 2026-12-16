@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MinusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDuration, minutesBetween, roundToQuarter } from "@/domain/duration";
 import type { EntryField } from "@/domain/forms";
 import { extractJiraKeys } from "@/domain/jira";
+import { applyKeySuggestion, jiraKeysFrom, suggestDescriptions, suggestJiraKeys } from "@/domain/suggestions";
 import { cn } from "@/lib/utils";
+import type { DescriptionSuggestion } from "@/server/entries";
 import { saveEntryAction, type EntryFormState } from "./actions";
 import type { ClientOption, EntryView } from "./types";
 
@@ -20,9 +22,17 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 type Mode = "duration" | "range";
 
-/** The client to preselect: the last one used, if it's still active, else the first. */
-function initialClientId(clients: ClientOption[], entry: EntryView | null): string {
+/**
+ * The client to preselect: the edited entry's; else the duplicated entry's, if still
+ * active; else the last one used, if still active; else the first.
+ */
+function initialClientId(
+  clients: ClientOption[],
+  entry: EntryView | null,
+  template: EntryView | null,
+): string {
   if (entry) return entry.clientId;
+  if (template && clients.some((client) => client.id === template.clientId)) return template.clientId;
   const last = typeof window === "undefined" ? null : window.localStorage.getItem(LAST_CLIENT_KEY);
   return clients.find((client) => client.id === last)?.id ?? clients[0]?.id ?? "";
 }
@@ -37,12 +47,18 @@ function rangeMinutes(start: string, end: string): { exact: number; rounded: num
 export function EntryForm({
   clients,
   entry,
+  template = null,
+  suggestions,
   today,
   onSaved,
 }: {
   clients: ClientOption[];
   /** The entry to edit, or null for a new one. */
   entry: EntryView | null;
+  /** For a new entry: an entry to copy everything from but the date ("Duplicar"). */
+  template?: EntryView | null;
+  /** Recent descriptions of every client; the form uses the selected client's. */
+  suggestions: DescriptionSuggestion[];
   today: string;
   onSaved: () => void;
 }) {
@@ -57,13 +73,29 @@ export function EntryForm({
       ? [...clients, { id: entry.clientId, name: entry.clientName }]
       : clients;
 
-  const [clientId, setClientId] = useState(() => initialClientId(options, entry));
+  // Everything but the date and the client comes from the edited or duplicated entry.
+  const source = entry ?? template;
+  const [clientId, setClientId] = useState(() => initialClientId(options, entry, template));
   const [workDate, setWorkDate] = useState(entry?.workDate ?? today);
-  const [mode, setMode] = useState<Mode>(entry?.startTime ? "range" : "duration");
-  const [minutes, setMinutes] = useState(entry && !entry.startTime ? entry.minutes : 0);
-  const [startTime, setStartTime] = useState(entry?.startTime ?? "");
-  const [endTime, setEndTime] = useState(entry?.endTime ?? "");
-  const [description, setDescription] = useState(entry?.description ?? "");
+  const [mode, setMode] = useState<Mode>(source?.startTime ? "range" : "duration");
+  const [minutes, setMinutes] = useState(source && !source.startTime ? source.minutes : 0);
+  const [startTime, setStartTime] = useState(source?.startTime ?? "");
+  const [endTime, setEndTime] = useState(source?.endTime ?? "");
+  const [description, setDescription] = useState(source?.description ?? "");
+
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const pickSuggestion = (text: string) => {
+    setDescription(text);
+    // Back to the textarea to keep typing. Focus now, not in a later frame, which could
+    // move the caret after the next keystroke; the new value leaves the caret at its end.
+    descriptionRef.current?.focus();
+  };
+
+  const history = useMemo(
+    () => suggestions.filter((item) => item.clientId === clientId).map((item) => item.description),
+    [suggestions, clientId],
+  );
+  const knownKeys = useMemo(() => jiraKeysFrom(history), [history]);
 
   useEffect(() => {
     if (!state.savedAt) return;
@@ -79,6 +111,8 @@ export function EntryForm({
   }
   const range = rangeMinutes(startTime, endTime);
   const jiraKeys = extractJiraKeys(description);
+  const keySuggestions = suggestJiraKeys(knownKeys, description);
+  const descriptionSuggestions = suggestDescriptions(history, description);
   const canSave =
     !pending &&
     clientId !== "" &&
@@ -237,8 +271,47 @@ export function EntryForm({
           placeholder={t("form.descriptionPlaceholder")}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
+          ref={descriptionRef}
+          autoComplete="off"
         />
         {errors.description && <FieldError>{errors.description}</FieldError>}
+        {(keySuggestions.length > 0 || descriptionSuggestions.length > 0) && (
+          <div role="group" aria-labelledby="description-suggestions" className="space-y-1.5">
+            <p id="description-suggestions" className="text-xs text-muted-foreground">
+              {t("form.suggestions")}
+            </p>
+            {keySuggestions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {keySuggestions.map((key) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => pickSuggestion(applyKeySuggestion(description, key))}
+                  >
+                    {key}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {descriptionSuggestions.length > 0 && (
+              <ul className="divide-y rounded-lg border">
+                {descriptionSuggestions.map((suggestion) => (
+                  <li key={suggestion}>
+                    <button
+                      type="button"
+                      className="block w-full truncate px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                      onClick={() => pickSuggestion(suggestion)}
+                    >
+                      {suggestion}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {jiraKeys.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5" aria-label={t("form.jiraKeys")}>
             {jiraKeys.map((key) => (
