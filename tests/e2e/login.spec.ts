@@ -13,7 +13,7 @@ test.describe("signed out", () => {
     await page.goto("/login");
     await page.getByLabel("Correo electrónico").fill("someone@example.com");
     await page.getByRole("button", { name: "Enviarme un enlace" }).click();
-    await expect(page.getByRole("status")).toHaveText(/Te enviamos un enlace a tu correo/);
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(/Te enviamos un enlace a tu correo/);
   });
 
   test("an expired or used link shows a clear Spanish message", async ({ page }) => {

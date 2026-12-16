@@ -272,9 +272,9 @@ Everything here is pure TypeScript with no I/O, and has full unit tests.
 
 ### Phase 4: Settings and clients (S)
 
-- [ ] **Ajustes:** owner name, default IVA %, reminder days, time zone. Shows the sending Gmail address and `OWNER_EMAIL` as read-only
-- [ ] **Clientes:** list with *Activos / Archivados* tabs. Create and edit form with every client field and zod validation: valid email, rate > 0, IVA 0–100, https-only Jira URL with the trailing slash trimmed. New clients get the default IVA %
-- [ ] Archive / unarchive. Archived clients don't appear in the entry form
+- [x] **Ajustes:** owner name, default IVA %, reminder days, time zone. Shows the sending Gmail address and `OWNER_EMAIL` as read-only
+- [x] **Clientes:** list with *Activos / Archivados* tabs. Create and edit form with every client field and zod validation: valid email, rate > 0, IVA 0–100, https-only Jira URL with the trailing slash trimmed. New clients get the default IVA %
+- [x] Archive / unarchive. Archived clients don't appear in the entry form
 
 **Acceptance:** all validation errors show in Spanish. Editing a client's rate doesn't change anything already sent (verified in Phase 8).
 

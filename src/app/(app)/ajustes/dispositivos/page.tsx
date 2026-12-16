@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { describeUserAgent } from "@/domain/user-agent";
 import { listDevices } from "@/server/devices";
+import { getSettings } from "@/server/settings";
 import { requireOwnerSession } from "@/server/session";
 import { signOutDeviceAction, signOutOtherDevicesAction } from "./actions";
 
@@ -40,10 +41,11 @@ export default async function DevicesPage() {
 
 async function DeviceList() {
   const owner = await requireOwnerSession();
-  const [t, format, devices] = await Promise.all([
+  const [t, format, devices, settings] = await Promise.all([
     getTranslations("devices"),
     getFormatter(),
     listDevices(owner.userId, owner.sessionId),
+    getSettings(),
   ]);
   const hasOthers = devices.some((device) => !device.isCurrent);
 
@@ -69,6 +71,7 @@ async function DeviceList() {
                       day: "2-digit",
                       month: "2-digit",
                       year: "numeric",
+                      timeZone: settings.timezone,
                     }),
                   })}
                 </p>
