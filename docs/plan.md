@@ -224,19 +224,19 @@ Size: **S** = a few hours, **M** = about a day, **L** = more than a day.
 
 Everything here is pure TypeScript with no I/O, and has full unit tests.
 
-- [ ] `duration.ts`
+- [x] `duration.ts`
   - `roundToQuarter(minutes)`: nearest 15 minutes. A remainder of 0–7 rounds down and 8–14 rounds up. **Minimum 15.**
   - `minutesBetween(start, end)`: `"09:00"`, `"10:08"` → 68. Error if end ≤ start
   - `formatDuration(75)` → `"1 h 15 min"`, `45` → `"45 min"`, `120` → `"2 h"`
   - `toDecimalHours(735)` → `"12.25"`
-- [ ] `money.ts`: `calculateTotals({ totalMinutes, rateUsd, fxRate, ivaPercent })` returns `{ hours, subtotalUsd, subtotalMxn, ivaMxn, totalMxn }` as decimal strings. Every step is rounded to 2 decimals, ROUND_HALF_UP, in the order of requirements §4.5
-- [ ] `jira.ts`
+- [x] `money.ts`: `calculateTotals({ totalMinutes, rateUsd, fxRate, ivaPercent })` returns `{ hours, subtotalUsd, subtotalMxn, ivaMxn, totalMxn }` as decimal strings. Every step is rounded to 2 decimals, ROUND_HALF_UP, in the order of requirements §4.5
+- [x] `jira.ts`
   - `extractJiraKeys(text)`: regex `\b[A-Z][A-Z0-9_]+-[1-9]\d*\b`. Unique, in order of first appearance
   - `toSegments(text, jiraBaseUrl?)` returns `[{type:'text', value}, {type:'jira', key, url?}]`. Both the UI and emails render these segments, so there's **no raw HTML** and no injection risk
-  - `minutesPerTicket(items)`: an entry with N keys gives `minutes / N` to each. Entries without keys go under *Sin ticket*. Sorted by minutes, descending
-- [ ] `format.ts`: `formatMXN("10511.42")` → `"$10,511.42 MXN"`, `formatUSD("490")` → `"USD 490.00"`, `formatDate` (es-MX `13/12/2026`, en `Dec 13, 2026`), `formatFx("18.493")` → `"18.4930"`
-- [ ] `entry-status.ts`: derive the entry status from the report status
-- [ ] `lib/tokens.ts`: `generateToken()` (32 bytes from `crypto.randomBytes`, base64url)
+  - `minutesPerTicket(items)`: an entry with N keys gives `minutes / N` to each, in whole minutes (leftover minutes go one each to the first keys, so it always adds up). Entries without keys go under *Sin ticket*. Sorted by minutes, descending
+- [x] `format.ts`: `formatMXN("10511.42")` → `"$10,511.42 MXN"`, `formatUSD("490")` → `"USD 490.00"`, `formatDate` (es-MX `13/12/2026`, en `Dec 13, 2026`), `formatFx("18.493")` → `"18.4930"`
+- [x] `entry-status.ts`: derive the entry status from the report status
+- [x] `lib/tokens.ts`: `generateToken()` (32 bytes from `crypto.randomBytes`, base64url)
 
 **Acceptance:** tests include at least:
 - Rounding: 1 h 07 → 60, 1 h 08 → 75, 5 min → 15, 22 → 15, 23 → 30
