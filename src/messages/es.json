@@ -20,11 +20,52 @@
   },
   "clients": {
     "title": "Clientes",
-    "empty": "Aún no hay clientes."
+    "new": "Nuevo cliente",
+    "newTitle": "Nuevo cliente",
+    "editTitle": "Editar cliente",
+    "back": "Clientes",
+    "tabActive": "Activos",
+    "tabArchived": "Archivados",
+    "emptyActive": "Aún no hay clientes. Crea el primero para empezar a registrar horas.",
+    "emptyArchived": "No hay clientes archivados.",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "notFound": "Este cliente no existe.",
+    "summary": "USD {rate} por hora · IVA {iva}% · Correos en {language}",
+    "noJira": "Sin Jira",
+    "fields": {
+      "name": "Nombre del cliente",
+      "reviewerName": "Nombre del revisor",
+      "reviewerEmail": "Correo del revisor",
+      "rateUsd": "Tarifa por hora (USD)",
+      "ivaPercent": "IVA (%)",
+      "emailLanguage": "Idioma de los correos",
+      "jiraBaseUrl": "URL de Jira",
+      "jiraBaseUrlHint": "Por ejemplo https://empresa.atlassian.net. Sirve para convertir las claves como ABC-123 en enlaces."
+    },
+    "languages": {
+      "es": "Español",
+      "en": "Inglés"
+    }
   },
   "settings": {
     "title": "Ajustes",
-    "empty": "Aquí podrás configurar la aplicación.",
+    "formTitle": "Datos generales",
+    "ownerName": "Tu nombre",
+    "ownerNameHint": "Aparece en los correos a los revisores.",
+    "defaultIvaPercent": "IVA por defecto (%)",
+    "defaultIvaPercentHint": "Se usa al crear clientes nuevos.",
+    "reminderAfterDays": "Días para el recordatorio",
+    "reminderAfterDaysHint": "Si un reporte sigue pendiente después de estos días, se envía un recordatorio al revisor.",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Define qué día es “hoy” al registrar horas.",
+    "saved": "Ajustes guardados.",
+    "accountTitle": "Cuenta",
+    "senderEmail": "Correo de envío (Gmail)",
+    "senderEmailMissing": "Aún no configurado",
+    "ownerEmail": "Correo para entrar y recibir avisos",
+    "readOnlyHint": "Estos datos se configuran en las variables de entorno.",
     "devicesLink": "Dispositivos con sesión iniciada",
     "devicesLinkDescription": "Revisa dónde tienes la sesión abierta y ciérrala si hace falta."
   },
@@ -63,5 +104,23 @@
     "signOut": "Cerrar sesión",
     "signOutOthers": "Cerrar sesión en los demás dispositivos",
     "back": "Ajustes"
+  },
+  "formErrors": {
+    "required": "Este campo es obligatorio.",
+    "tooLong": "Es demasiado largo.",
+    "email": "Escribe un correo electrónico válido.",
+    "rate": "Escribe una tarifa mayor a 0, con hasta 2 decimales (por ejemplo 40 o 35.50).",
+    "iva": "Escribe un porcentaje entre 0 y 100, con hasta 2 decimales.",
+    "jiraUrl": "Escribe una dirección que empiece con https://, por ejemplo https://empresa.atlassian.net.",
+    "reminderDays": "Escribe un número entero de días entre 1 y 60.",
+    "timezone": "Elige una zona horaria de la lista.",
+    "language": "Elige un idioma de la lista.",
+    "summary": "Revisa los campos marcados."
+  },
+  "common": {
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "optional": "Opcional"
   }
 }
