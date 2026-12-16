@@ -280,20 +280,31 @@ Everything here is pure TypeScript with no I/O, and has full unit tests.
 
 ### Phase 5: Time entries (L)
 
-- [ ] **Entry form** (a sheet on mobile, a dialog on desktop):
-  - Client (remembers the last one used) and date (defaults to *today* in the owner's time zone)
+Ships as three PRs (D18). Each part ends with lint, typecheck, test and build passing.
+
+#### Phase 5a: Log, edit and delete entries
+
+- [x] **Entry form** (a sheet on mobile, a dialog on desktop):
+  - Client (active clients only; remembers the last one used) and date (defaults to *today* in the owner's time zone)
   - **Mode "Duración"** (default): chips **+15 min**, **+30 min**, **+1 h**, a **−15 min** button, and the current total in big text
   - **Mode "Inicio / fin"**: two time inputs with a live preview, e.g. *Tiempo exacto: 1 h 08 min → se registrará 1 h 15 min*
   - Description textarea. Detected Jira keys show as chips below it while typing
-- [ ] **Fast entry (I9):**
-  - Suggestions while typing, from recent descriptions and Jira keys (last 30 days, same client)
-  - **Duplicar** action on any entry, which opens the form prefilled with today's date
-  - **Duplicar las entradas de ayer**, which copies yesterday's entries to today as unsent
-  - A floating **+** button on mobile and the `n` keyboard shortcut on desktop
-- [ ] **List (`/horas`):** grouped by day with a total per day, and a total for the filtered range. Filters for client, date range and status. Status badges, and Jira keys as links (`target="_blank" rel="noreferrer"`)
-- [ ] Edit and delete are allowed only per the key rules (checked on the server, buttons hidden in the UI)
+- [x] **List (`/horas`):** the last 30 days, grouped by day with a total per day. Status badges, and Jira keys as links (`target="_blank" rel="noreferrer"`)
+- [x] Edit and delete are allowed only per the key rules (checked on the server in a transaction, buttons hidden in the UI). An entry in a report keeps its client
 
 **Acceptance:** logging a 15-minute chunk on a phone takes 3 taps plus the description. Start/end rounding matches Phase 1. Locked entries can't be edited, even by calling the server action directly (integration test).
+
+#### Phase 5b: Filters and totals
+
+- [ ] Filters for client, date range and status, kept in the URL
+- [ ] A total for the filtered range
+
+#### Phase 5c: Fast entry (I9)
+
+- [ ] Suggestions while typing, from recent descriptions and Jira keys (last 30 days, same client)
+- [ ] **Duplicar** action on any entry, which opens the form prefilled with today's date
+- [ ] **Duplicar las entradas de ayer**, which copies yesterday's entries to today as unsent
+- [ ] A floating **+** button on mobile and the `n` keyboard shortcut on desktop
 
 ### Phase 6: Email infrastructure (M)
 

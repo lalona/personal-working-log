@@ -1,0 +1,142 @@
+import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { db } from "@/db/client";
+import { clients, reports, timeEntries } from "@/db/schema";
+import { entryStatus, isEntryEditable, type EntryStatus, type ReportStatus } from "@/domain/entry-status";
+import type { EntryInput } from "@/domain/forms";
+
+/** Why a change to an entry was refused. The UI shows a Spanish message for each. */
+export type EntryErrorCode =
+  /** The entry doesn't exist (or was deleted meanwhile). */
+  | "notFound"
+  /** Its report is pending or approved, so it can't be edited or deleted. */
+  | "locked"
+  /** The client doesn't exist or is archived. */
+  | "clientNotAvailable"
+  /** It's in a report, so its client can't change. */
+  | "clientLocked";
+
+export class EntryError extends Error {
+  constructor(readonly code: EntryErrorCode) {
+    super(`Entry change refused: ${code}`);
+    this.name = "EntryError";
+  }
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function assertActiveClient(tx: Tx, clientId: string): Promise<void> {
+  const [client] = await tx
+    .select({ id: clients.id })
+    .from(clients)
+    .where(and(eq(clients.id, clientId), isNull(clients.archivedAt)));
+  if (!client) throw new EntryError("clientNotAvailable");
+}
+
+/**
+ * Locks the entry and its report for the rest of the transaction, and checks the entry
+ * can still change. The report is locked first (FOR SHARE), so sending a report, which
+ * locks the report before its entries, can't run halfway through an edit.
+ */
+async function lockEditableEntry(tx: Tx, id: string) {
+  const [current] = await tx
+    .select({ reportId: timeEntries.reportId })
+    .from(timeEntries)
+    .where(eq(timeEntries.id, id));
+  if (!current) throw new EntryError("notFound");
+
+  let reportStatus: ReportStatus | null = null;
+  if (current.reportId) {
+    const [report] = await tx
+      .select({ status: reports.status })
+      .from(reports)
+      .where(eq(reports.id, current.reportId))
+      .for("share");
+    reportStatus = report?.status ?? null;
+  }
+
+  const [entry] = await tx.select().from(timeEntries).where(eq(timeEntries.id, id)).for("update");
+  if (!entry) throw new EntryError("notFound");
+  // Moved to another report between the two reads: start again with the new one.
+  if (entry.reportId !== current.reportId) return lockEditableEntry(tx, id);
+  if (!isEntryEditable(reportStatus)) throw new EntryError("locked");
+  return entry;
+}
+
+export async function createEntry(input: EntryInput): Promise<string> {
+  return db.transaction(async (tx) => {
+    await assertActiveClient(tx, input.clientId);
+    const [row] = await tx.insert(timeEntries).values(input).returning({ id: timeEntries.id });
+    if (!row) throw new Error("Entry could not be created");
+    return row.id;
+  });
+}
+
+/** Edits an entry unless its report is pending or approved. */
+export async function updateEntry(id: string, input: EntryInput): Promise<void> {
+  await db.transaction(async (tx) => {
+    const entry = await lockEditableEntry(tx, id);
+    if (input.clientId !== entry.clientId) {
+      // A report holds entries of a single client.
+      if (entry.reportId) throw new EntryError("clientLocked");
+      await assertActiveClient(tx, input.clientId);
+    }
+    await tx.update(timeEntries).set(input).where(eq(timeEntries.id, id));
+  });
+}
+
+/** Deletes an entry unless its report is pending or approved. */
+export async function deleteEntry(id: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await lockEditableEntry(tx, id);
+    await tx.delete(timeEntries).where(eq(timeEntries.id, id));
+  });
+}
+
+export type EntryListItem = {
+  id: string;
+  clientId: string;
+  clientName: string;
+  jiraBaseUrl: string | null;
+  workDate: string;
+  minutes: number;
+  startTime: string | null;
+  endTime: string | null;
+  description: string;
+  status: EntryStatus;
+  editable: boolean;
+  /** In a report of any status: its client can no longer change. */
+  inReport: boolean;
+};
+
+/** Entries from `fromDate` on (any client), newest day first, then newest entry first. */
+export async function listEntries({ fromDate }: { fromDate: string }): Promise<EntryListItem[]> {
+  const rows = await db
+    .select({
+      id: timeEntries.id,
+      clientId: timeEntries.clientId,
+      clientName: clients.name,
+      jiraBaseUrl: clients.jiraBaseUrl,
+      workDate: timeEntries.workDate,
+      minutes: timeEntries.minutes,
+      startTime: timeEntries.startTime,
+      endTime: timeEntries.endTime,
+      description: timeEntries.description,
+      reportId: timeEntries.reportId,
+      reportStatus: reports.status,
+    })
+    .from(timeEntries)
+    .innerJoin(clients, eq(clients.id, timeEntries.clientId))
+    .leftJoin(reports, eq(reports.id, timeEntries.reportId))
+    .where(gte(timeEntries.workDate, fromDate))
+    .orderBy(desc(timeEntries.workDate), desc(timeEntries.createdAt));
+
+  return rows.map(({ reportId, reportStatus, startTime, endTime, ...row }) => ({
+    ...row,
+    // Postgres returns "09:00:00"; the form works with "09:00".
+    startTime: startTime?.slice(0, 5) ?? null,
+    endTime: endTime?.slice(0, 5) ?? null,
+    status: entryStatus(reportStatus),
+    editable: isEntryEditable(reportStatus),
+    inReport: reportId !== null,
+  }));
+}

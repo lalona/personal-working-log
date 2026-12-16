@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clientInputSchema,
   isValidTimeZone,
+  parseEntryForm,
   parseForm,
   parseJiraBaseUrl,
   parsePercent,
@@ -198,5 +199,98 @@ describe("settings form", () => {
       formData({ ...valid, ownerName: " ", timezone: "Nowhere/City" }),
     );
     expect(result).toEqual({ ok: false, fieldErrors: { ownerName: "required", timezone: "timezone" } });
+  });
+});
+
+describe("entry form", () => {
+  const clientId = "3f2b8c1e-6a4d-4e8f-9b7a-1c2d3e4f5a6b";
+  const base = { clientId, workDate: "2026-12-16", description: "  ABC-1 revisión  " };
+
+  it("accepts a duration in 15-minute chunks", () => {
+    expect(parseEntryForm(formData({ ...base, mode: "duration", minutes: "75" }))).toEqual({
+      ok: true,
+      data: {
+        clientId,
+        workDate: "2026-12-16",
+        minutes: 75,
+        startTime: null,
+        endTime: null,
+        description: "ABC-1 revisión",
+      },
+    });
+  });
+
+  it.each(["0", "10", "20", "-15", "1.5", "", "abc", "1455"])("rejects %j minutes", (minutes) => {
+    expect(parseEntryForm(formData({ ...base, mode: "duration", minutes }))).toEqual({
+      ok: false,
+      fieldErrors: { minutes: "minutes" },
+    });
+  });
+
+  it("ignores start and end times in duration mode", () => {
+    const result = parseEntryForm(
+      formData({ ...base, mode: "duration", minutes: "30", startTime: "09:00", endTime: "x" }),
+    );
+    expect(result).toMatchObject({ ok: true, data: { minutes: 30, startTime: null, endTime: null } });
+  });
+
+  it.each([
+    ["09:00", "10:07", 60],
+    ["09:00", "10:08", 75],
+    ["09:00", "09:05", 15],
+    ["13:45", "14:00", 15],
+  ])("rounds %s–%s to %i minutes and keeps the times", (startTime, endTime, minutes) => {
+    expect(parseEntryForm(formData({ ...base, mode: "range", startTime, endTime }))).toEqual({
+      ok: true,
+      data: { clientId, workDate: "2026-12-16", minutes, startTime, endTime, description: "ABC-1 revisión" },
+    });
+  });
+
+  it("needs end after start, and valid times", () => {
+    expect(
+      parseEntryForm(formData({ ...base, mode: "range", startTime: "10:00", endTime: "10:00" })),
+    ).toEqual({
+      ok: false,
+      fieldErrors: { endTime: "timeRange" },
+    });
+    expect(parseEntryForm(formData({ ...base, mode: "range", startTime: "25:00", endTime: "" }))).toEqual({
+      ok: false,
+      fieldErrors: { startTime: "time", endTime: "required" },
+    });
+  });
+
+  it("reports every invalid base field", () => {
+    expect(
+      parseEntryForm(
+        formData({
+          clientId: "nope",
+          workDate: "2026-02-30",
+          description: " ",
+          mode: "duration",
+          minutes: "15",
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      fieldErrors: { clientId: "client", workDate: "date", description: "required" },
+    });
+    expect(parseEntryForm(formData({ ...base, clientId: "", mode: "duration", minutes: "15" }))).toEqual({
+      ok: false,
+      fieldErrors: { clientId: "client" },
+    });
+  });
+
+  it("rejects an unknown mode", () => {
+    expect(parseEntryForm(formData({ ...base, mode: "chunks" }))).toEqual({
+      ok: false,
+      fieldErrors: { mode: "required" },
+    });
+  });
+
+  it("rejects descriptions over 2000 characters", () => {
+    const result = parseEntryForm(
+      formData({ ...base, mode: "duration", minutes: "15", description: "x".repeat(2001) }),
+    );
+    expect(result).toEqual({ ok: false, fieldErrors: { description: "tooLong" } });
   });
 });

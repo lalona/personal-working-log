@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-type Section = "hours" | "reports";
+type Section = "reports";
 
 /** Heading plus empty state. Each section replaces it with real content in its phase. */
 export async function PagePlaceholder({ section }: { section: Section }) {

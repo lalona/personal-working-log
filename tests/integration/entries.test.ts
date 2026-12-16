@@ -1,0 +1,224 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { clients, reports, timeEntries } from "@/db/schema";
+import type { ReportStatus } from "@/domain/entry-status";
+import type { EntryInput } from "@/domain/forms";
+import { createEntry, deleteEntry, EntryError, listEntries, updateEntry } from "@/server/entries";
+
+// The server actions are called directly, like a hand-crafted request would: the session
+// check passes, and refresh() (which needs a Next.js request) does nothing.
+vi.mock("@/server/session", () => ({
+  requireOwnerSession: vi.fn(async () => ({ userId: "owner", sessionId: "session" })),
+}));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+const { saveEntryAction, deleteEntryAction } = await import("@/app/(app)/horas/actions");
+
+let acmeId = "";
+let globexId = "";
+
+async function insertClient(name: string, archived = false) {
+  const [row] = await db
+    .insert(clients)
+    .values({
+      name,
+      reviewerName: "Ana",
+      reviewerEmail: "ana@example.com",
+      rateUsd: "40.00",
+      ivaPercent: "16.00",
+      archivedAt: archived ? new Date() : null,
+    })
+    .returning({ id: clients.id });
+  return row!.id;
+}
+
+function entryInput(overrides: Partial<EntryInput> = {}): EntryInput {
+  return {
+    clientId: acmeId,
+    workDate: "2026-12-16",
+    minutes: 60,
+    startTime: null,
+    endTime: null,
+    description: "ACME-1 trabajo",
+    ...overrides,
+  };
+}
+
+/** Puts the entry in a report with the given status. */
+async function putInReport(entryId: string, status: ReportStatus, clientId = acmeId) {
+  const [report] = await db.insert(reports).values({ clientId, status }).returning({ id: reports.id });
+  await db.update(timeEntries).set({ reportId: report!.id }).where(eq(timeEntries.id, entryId));
+  return report!.id;
+}
+
+async function getEntry(id: string) {
+  const [row] = await db.select().from(timeEntries).where(eq(timeEntries.id, id));
+  return row;
+}
+
+function form(values: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(values)) data.set(key, value);
+  return data;
+}
+
+async function expectEntryError(promise: Promise<unknown>, code: string) {
+  await expect(promise).rejects.toSatisfy((error) => error instanceof EntryError && error.code === code);
+}
+
+beforeEach(async () => {
+  acmeId = await insertClient("Acme");
+  globexId = await insertClient("Globex");
+});
+
+describe("createEntry", () => {
+  it("creates an unsent entry", async () => {
+    const id = await createEntry(entryInput({ minutes: 75, startTime: "09:00", endTime: "10:08" }));
+    expect(await getEntry(id)).toMatchObject({
+      minutes: 75,
+      startTime: "09:00:00",
+      endTime: "10:08:00",
+      reportId: null,
+    });
+  });
+
+  it("refuses archived or unknown clients", async () => {
+    const archivedId = await insertClient("Old", true);
+    await expectEntryError(createEntry(entryInput({ clientId: archivedId })), "clientNotAvailable");
+    await expectEntryError(
+      createEntry(entryInput({ clientId: "00000000-0000-0000-0000-000000000000" })),
+      "clientNotAvailable",
+    );
+  });
+});
+
+describe("updateEntry and deleteEntry", () => {
+  it.each<ReportStatus | null>([null, "draft", "changes_requested"])(
+    "allow changes when the report is %s",
+    async (status) => {
+      const id = await createEntry(entryInput());
+      if (status) await putInReport(id, status);
+      await updateEntry(id, entryInput({ minutes: 30, description: "Cambiado" }));
+      expect(await getEntry(id)).toMatchObject({ minutes: 30, description: "Cambiado" });
+      await deleteEntry(id);
+      expect(await getEntry(id)).toBeUndefined();
+    },
+  );
+
+  it.each<ReportStatus>(["sent", "approved"])("refuse changes when the report is %s", async (status) => {
+    const id = await createEntry(entryInput());
+    await putInReport(id, status);
+    await expectEntryError(updateEntry(id, entryInput({ minutes: 30 })), "locked");
+    await expectEntryError(deleteEntry(id), "locked");
+    expect(await getEntry(id)).toMatchObject({ minutes: 60 });
+  });
+
+  it("can move an unsent entry to another active client", async () => {
+    const id = await createEntry(entryInput());
+    await updateEntry(id, entryInput({ clientId: globexId }));
+    expect((await getEntry(id))?.clientId).toBe(globexId);
+  });
+
+  it("keeps the client of an entry that is in a report", async () => {
+    const id = await createEntry(entryInput());
+    await putInReport(id, "draft");
+    await expectEntryError(updateEntry(id, entryInput({ clientId: globexId })), "clientLocked");
+  });
+
+  it("lets an entry of a client archived later be edited, but not moved to an archived client", async () => {
+    const id = await createEntry(entryInput());
+    await db.update(clients).set({ archivedAt: new Date() }).where(eq(clients.id, acmeId));
+    await updateEntry(id, entryInput({ description: "Sigue editable" }));
+    const archivedId = await insertClient("Old", true);
+    const other = await createEntry(entryInput({ clientId: globexId }));
+    await expectEntryError(updateEntry(other, entryInput({ clientId: archivedId })), "clientNotAvailable");
+  });
+
+  it("reports missing entries", async () => {
+    const missing = "00000000-0000-0000-0000-000000000000";
+    await expectEntryError(updateEntry(missing, entryInput()), "notFound");
+    await expectEntryError(deleteEntry(missing), "notFound");
+  });
+});
+
+describe("server actions, called directly", () => {
+  it("cannot edit or delete a locked entry", async () => {
+    const id = await createEntry(entryInput());
+    await putInReport(id, "sent");
+
+    const saved = await saveEntryAction(
+      {},
+      form({
+        entryId: id,
+        clientId: acmeId,
+        workDate: "2026-12-16",
+        mode: "duration",
+        minutes: "15",
+        description: "Hackeado",
+      }),
+    );
+    expect(saved).toEqual({ error: "locked" });
+    expect(await deleteEntryAction(id)).toEqual({ error: "locked" });
+    expect(await getEntry(id)).toMatchObject({ minutes: 60, description: "ACME-1 trabajo" });
+  });
+
+  it("creates an entry by start and end time, rounded", async () => {
+    const saved = await saveEntryAction(
+      {},
+      form({
+        clientId: acmeId,
+        workDate: "2026-12-16",
+        mode: "range",
+        startTime: "09:00",
+        endTime: "10:08",
+        description: "ACME-2",
+      }),
+    );
+    expect(saved.savedAt).toBeTypeOf("number");
+    const [entry] = await db.select().from(timeEntries);
+    expect(entry).toMatchObject({ minutes: 75, startTime: "09:00:00", endTime: "10:08:00" });
+  });
+
+  it("returns field errors without touching the database", async () => {
+    const saved = await saveEntryAction(
+      {},
+      form({ clientId: acmeId, workDate: "2026-12-16", mode: "duration", minutes: "10", description: "" }),
+    );
+    expect(saved).toEqual({ fieldErrors: { minutes: "minutes", description: "required" } });
+    expect(await db.select().from(timeEntries)).toHaveLength(0);
+  });
+
+  it("rejects a malformed entry id", async () => {
+    expect(await deleteEntryAction("../etc")).toEqual({ error: "notFound" });
+  });
+});
+
+describe("listEntries", () => {
+  it("lists entries from a date, newest first, with status and editability", async () => {
+    const old = await createEntry(entryInput({ workDate: "2026-11-01" }));
+    const pending = await createEntry(entryInput({ workDate: "2026-12-15", description: "pendiente" }));
+    await createEntry(
+      entryInput({ workDate: "2026-12-16", clientId: globexId, startTime: "09:00", endTime: "10:00" }),
+    );
+    await putInReport(pending, "sent");
+
+    const list = await listEntries({ fromDate: "2026-12-01" });
+    expect(list.map((entry) => entry.workDate)).toEqual(["2026-12-16", "2026-12-15"]);
+    expect(list[0]).toMatchObject({
+      clientName: "Globex",
+      status: "unsent",
+      editable: true,
+      inReport: false,
+      startTime: "09:00",
+      endTime: "10:00",
+    });
+    expect(list[1]).toMatchObject({
+      clientName: "Acme",
+      status: "pending",
+      editable: false,
+      inReport: true,
+      jiraBaseUrl: null,
+    });
+    expect(list.some((entry) => entry.id === old)).toBe(false);
+  });
+});
