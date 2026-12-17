@@ -33,11 +33,11 @@ E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e` with `do
 
 ## Deploy
 
-Production runs on **Vercel** (the app and the daily cron job) with a **Neon** Postgres database. Vercel deploys `main` on every merge.
+Production runs on **Vercel** (project `personal-working-log`, https://personal-working-log.vercel.app, the app and the daily cron job) with a **Neon** Postgres database (project `my-personal-log`, branch `production`). Once the GitHub repo is connected to the Vercel project, Vercel deploys `main` on every merge. To deploy by hand from this folder: `vercel deploy --prod` (the Vercel CLI, signed in). `.vercelignore` keeps the local `.env*` files out of the upload: unlike Git, the CLI doesn't read `.gitignore`.
 
 ### Environment variables in Vercel
 
-Set these in the Vercel project under **Settings → Environment Variables** (Production and Preview). Mark the secrets as **Secret**.
+Set these in the Vercel project under **Settings → Environment Variables**, for **Production** only, so preview deployments of other branches never touch the real database or send real email. Mark the secrets as **Secret**. With the CLI: `vercel env add NAME production --sensitive` reads the value from stdin.
 
 | Variable | Production value |
 |---|---|
@@ -71,7 +71,7 @@ Each command shows the production host, then asks you to type `yes`. Run `pnpm p
 
 ### After a deploy
 
-- **Cron job:** Vercel → project → **Settings → Cron Jobs** lists `/api/cron/reminders` at `0 15 * * *`. **Run** starts it by hand. Its log shows `{"sent":…,"failed":…}`.
+- **Cron job:** Vercel → project → **Settings → Cron Jobs** lists `/api/cron/reminders` at `0 15 * * *`. **Run** starts it by hand. Its log shows `{"sent":…,"failed":…}`. From this laptop: `vercel crons ls` lists it, and `.env.production.local` keeps the production `CRON_SECRET` as `PRODUCTION_CRON_SECRET`, to call the route directly.
 - **Login:** open `APP_URL`, enter `OWNER_EMAIL`, and use the link that arrives.
 
 ### Rotating secrets
