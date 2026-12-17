@@ -402,7 +402,7 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 ### Phase 13: Production deployment (S)
 
 - [x] Neon: run the Neon agent setup prompt (see "Agent setup prompts" at the top), keep local `.env` on Docker, then run migrations against production after confirming with the owner (document the command in the README)
-- [ ] Vercel: run the Vercel agent setup prompt if not done yet, then import the repo, set every environment variable for production, and set `APP_URL` to the production URL (the free `*.vercel.app` address is fine)
+- [x] Vercel: run the Vercel agent setup prompt if not done yet, then import the repo, set every environment variable for production, and set `APP_URL` to the production URL (the free `*.vercel.app` address is fine)
 - [x] Create the owner user in production with `pnpm owner:create`
 - [x] Check that the cron job appears in the Vercel dashboard
 - [x] **Smoke test with the owner:** log in on phone and laptop, create a real client using a second email you own as the reviewer, log entries, send a report, check that the email arrives from your Gmail with the real Banxico FIX, approve it, and check that your notification arrives
