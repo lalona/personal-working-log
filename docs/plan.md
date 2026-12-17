@@ -383,9 +383,9 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 11: Automatic reminders (S)
 
-- [ ] `GET /api/cron/reminders`, protected by `Authorization: Bearer $CRON_SECRET`
-- [ ] Logic: current revisions with status `sent`, `reminders_sent = 0`, `email_sent_ok = true`, and `sent_at` older than `reminder_after_days`. Send `ReminderEmail`, then set `reminders_sent = 1` and `last_reminder_at`. Safe to run twice
-- [ ] `vercel.json` cron entry once a day, `0 15 * * *` (around 8:00 a.m. in Denver)
+- [x] `GET /api/cron/reminders`, protected by `Authorization: Bearer $CRON_SECRET`
+- [x] Logic: current revisions with status `sent`, `reminders_sent = 0`, `email_sent_ok = true`, and `sent_at` older than `reminder_after_days`. Send `ReminderEmail`, then set `reminders_sent = 1` and `last_reminder_at`. Safe to run twice
+- [x] `vercel.json` cron entry once a day, `0 15 * * *` (around 8:00 a.m. in Denver)
 
 **Acceptance:** an integration test with a mocked clock shows that a report sent 2 days ago gets no reminder, one sent 3 days ago gets one, and running the job again sends no duplicate.
 
