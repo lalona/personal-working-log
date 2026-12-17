@@ -405,7 +405,7 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 - [ ] Vercel: run the Vercel agent setup prompt if not done yet, then import the repo, set every environment variable for production, and set `APP_URL` to the production URL (the free `*.vercel.app` address is fine)
 - [x] Create the owner user in production with `pnpm owner:create`
 - [x] Check that the cron job appears in the Vercel dashboard
-- [ ] **Smoke test with the owner:** log in on phone and laptop, create a real client using a second email you own as the reviewer, log entries, send a report, check that the email arrives from your Gmail with the real Banxico FIX, approve it, and check that your notification arrives
+- [x] **Smoke test with the owner:** log in on phone and laptop, create a real client using a second email you own as the reviewer, log entries, send a report, check that the email arrives from your Gmail with the real Banxico FIX, approve it, and check that your notification arrives
 - [x] README: how to run locally, how to deploy, how to rotate the Gmail app password and the Banxico token
 
 **Acceptance:** the smoke test passes in production.

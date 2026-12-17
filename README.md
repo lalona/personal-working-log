@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-Phases 0–12 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate, reports, approval page, changes requested and new revisions, automatic reminders, end-to-end tests and polish). See the plan for what's next.
+Phases 0–13 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate, reports, approval page, changes requested and new revisions, automatic reminders, end-to-end tests and polish, production deployment). Production: https://personal-working-log.vercel.app. See the plan for what's next.
 
 ## Run locally
 
