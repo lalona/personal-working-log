@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   entryStatus,
   isEntryEditable,
+  isReportEditable,
   REPORT_STATUSES,
   reportStatusesFor,
   type ReportStatus,
@@ -50,5 +51,11 @@ describe("reportStatusesFor", () => {
       reportStatuses: ["changes_requested"],
       includesNoReport: false,
     });
+  });
+});
+
+describe("isReportEditable", () => {
+  it("is true for drafts and reports with changes requested", () => {
+    expect(REPORT_STATUSES.filter(isReportEditable)).toEqual(["draft", "changes_requested"]);
   });
 });

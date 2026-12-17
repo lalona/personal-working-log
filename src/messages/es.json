@@ -142,7 +142,10 @@
       "discardBody": "El borrador se elimina y sus entradas vuelven a quedar sin enviar.",
       "discardConfirm": "Descartar",
       "preview": "Vista previa y envío",
-      "previewHint": "Guarda los cambios antes de ver la vista previa."
+      "previewHint": "Guarda los cambios antes de ver la vista previa.",
+      "resendPreview": "Vista previa y reenvío",
+      "resendIntro": "Corrige lo que pidió el revisor: marca o desmarca entradas aquí, y cambia su texto o duración en Horas.",
+      "editInHours": "Editar entradas en Horas"
     },
     "picker": {
       "quickSelect": "Seleccionar",
@@ -174,7 +177,7 @@
     },
     "send": {
       "title": "Vista previa",
-      "backToDraft": "Borrador",
+      "backToDraft": "Volver",
       "to": "Para {name} · {email}",
       "fxBanxico": "Tipo de cambio FIX del {date}: {rate}",
       "fxManual": "Tipo de cambio capturado a mano: {rate}",
@@ -253,7 +256,13 @@
         "failed": "Falló"
       },
       "emailTo": "Para {to}",
-      "viewAsReviewer": "Ver como revisor"
+      "viewAsReviewer": "Ver como revisor",
+      "changesTitle": "{name} pidió cambios el {date}",
+      "editAndResend": "Editar y reenviar",
+      "editTitle": "Editar y reenviar",
+      "olderRevisions": "Versiones anteriores",
+      "revisionSummary": "Versión {number} · enviada el {date} · {hours} h · {total}",
+      "revisionDecision": "{status} por {name}"
     }
   },
   "clients": {

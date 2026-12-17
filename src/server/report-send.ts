@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { clients, reportRevisionItems, reportRevisions, reports, timeEntries } from "@/db/schema";
 import { toDecimalHours } from "@/domain/duration";
+import { isReportEditable } from "@/domain/entry-status";
 import { calculateTotals, type Totals } from "@/domain/money";
 import { periodOf, type DateRange } from "@/domain/reports";
 import { reportEmail, type ReportEmailData } from "@/emails/report-email";
@@ -15,7 +16,7 @@ import {
   chronological,
   entryColumns,
   getRevision,
-  lockDraft,
+  lockEditable,
   ReportError,
   toReportEntry,
   type ReportEntry,
@@ -85,7 +86,7 @@ export async function getSendPreview(reportId: string, fx: SendFx | null): Promi
     .innerJoin(clients, eq(clients.id, reports.clientId))
     .where(eq(reports.id, reportId));
   if (!row) throw new ReportError("notFound");
-  if (row.report.status !== "draft") throw new ReportError("notDraft");
+  if (!isReportEditable(row.report.status)) throw new ReportError("notDraft");
 
   const entries = (
     await db
@@ -147,7 +148,8 @@ export async function getSendPreview(reportId: string, fx: SendFx | null): Promi
 }
 
 /**
- * Sends a draft. In one transaction: checks nothing changed since the preview, saves
+ * Sends a draft, or resends a report with changes requested as revision N+1 (new token,
+ * new rate; the old link then says the report was updated). In one transaction: checks nothing changed since the preview, saves
  * revision N+1 with the client snapshot, the rate, the totals, the entries and a new
  * token, and marks the report sent (its entries are locked from then on). After the
  * commit, emails the reviewer. A failed email leaves the report sent, to retry.
@@ -162,7 +164,7 @@ export async function sendReport({
   fx: SendFx;
 }): Promise<{ revisionId: string; email: SendResult }> {
   const revisionId = await db.transaction(async (tx) => {
-    const report = await lockDraft(tx, reportId);
+    const report = await lockEditable(tx, reportId, { allowChangesRequested: true });
     const [client] = await tx.select().from(clients).where(eq(clients.id, report.clientId)).for("share");
     if (!client || client.archivedAt) throw new ReportError("clientNotAvailable");
 

@@ -3,26 +3,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeftIcon, EyeIcon, SendIcon } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon, MessageSquareWarningIcon, PencilIcon } from "lucide-react";
 import { DescriptionText } from "@/components/description-text";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { todayIn } from "@/domain/dates";
 import { formatDuration, toDecimalHours } from "@/domain/duration";
 import { UUID_PATTERN } from "@/domain/entry-filters";
-import { formatDate, formatDateTime } from "@/domain/format";
+import { formatDate, formatDateTime, formatMXN } from "@/domain/format";
 import { buildTimeline } from "@/domain/timeline";
-import { periodOf } from "@/domain/reports";
 import { cn } from "@/lib/utils";
 import { getReportHistory } from "@/server/report-followup";
-import { getReport, listUnsentEntries, type ReportDetail } from "@/server/reports";
+import { getReport, getRevision, type ReportDetail, type RevisionDetail } from "@/server/reports";
 import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
-import { saveDraftEntriesAction } from "../actions";
-import { EntryPicker } from "../entry-picker";
 import { REPORT_STATUS_STYLES } from "../report-status";
 import { TotalsBreakdown } from "../totals-breakdown";
-import { DiscardDraftButton } from "./discard-draft-button";
+import { EditEntries } from "./edit-entries";
 import { PendingActions } from "./pending-actions";
 import { RetryEmailButton } from "./retry-email-button";
 
@@ -51,83 +48,18 @@ async function ReportContent({ params }: { params: PageProps<"/reportes/[id]">["
   const { id } = await params;
   const report = UUID_PATTERN.test(id) ? await getReport(id.toLowerCase()) : null;
   if (!report) notFound();
-  return report.status === "draft" ? <Draft report={report} /> : <ReportSummary report={report} />;
-}
-
-async function ReportHeader({ report }: { report: ReportDetail }) {
-  const t = await getTranslations("reports");
-  const period = periodOf(report.entries.map((entry) => entry.workDate));
-  const minutes = report.entries.reduce((sum, entry) => sum + entry.minutes, 0);
-  return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{report.client.name}</h1>
-        <Badge className={cn("border-transparent", REPORT_STATUS_STYLES[report.status])}>
-          {t(`status.${report.status}`)}
-        </Badge>
-      </div>
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {period
-          ? t("list.period", { from: formatDate(period.from, "es"), to: formatDate(period.to, "es") })
-          : t("list.noEntries")}{" "}
-        · {t("draft.total", { duration: formatDuration(minutes), hours: toDecimalHours(minutes) })}
-      </p>
-    </div>
-  );
-}
-
-async function Draft({ report }: { report: ReportDetail }) {
-  const [t, settings, unsent] = await Promise.all([
-    getTranslations("reports.draft"),
-    getSettings(),
-    listUnsentEntries(report.client.id),
-  ]);
-  // The draft's entries first ticked, then the client's other unsent entries to add.
-  // Both lists are oldest first; the sort is stable, so same-day order is kept.
-  const entries = [...report.entries, ...unsent].sort((a, b) => a.workDate.localeCompare(b.workDate));
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <ReportHeader report={report} />
-        <div className="flex flex-wrap gap-2">
-          <DiscardDraftButton reportId={report.id} />
-          {report.entries.length > 0 && (
-            <Link href={`/reportes/${report.id}/enviar`} className={buttonVariants()}>
-              <SendIcon aria-hidden />
-              {t("preview")}
-            </Link>
-          )}
-        </div>
-      </div>
-      {report.client.archived && (
-        <p className="rounded-lg border bg-muted/40 p-4 text-sm">{t("archivedClient")}</p>
-      )}
-      <p className="text-sm text-muted-foreground">
-        {t("intro")} {t("previewHint")}
-      </p>
-      {entries.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">{t("empty")}</p>
-      ) : (
-        <EntryPicker
-          entries={entries}
-          initialSelected={report.entries.map((entry) => entry.id)}
-          jiraBaseUrl={report.client.jiraBaseUrl}
-          today={todayIn(settings.timezone, new Date())}
-          action={saveDraftEntriesAction}
-          hiddenFields={{ reportId: report.id }}
-          submitLabel={t("save")}
-          savedMessage={t("saved")}
-        />
-      )}
-    </div>
+  return report.status === "draft" ? (
+    <EditEntries report={report} mode="draft" />
+  ) : (
+    <ReportSummary report={report} />
   );
 }
 
 /** Sent, approved, changed or cancelled reports: what was sent, from the saved snapshot. */
 async function ReportSummary({ report }: { report: ReportDetail }) {
-  const [t, settings, history] = await Promise.all([
+  const [t, tReports, settings, history] = await Promise.all([
     getTranslations("reports.detail"),
+    getTranslations("reports"),
     getSettings(),
     getReportHistory(report.id),
   ]);
@@ -141,6 +73,15 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
   );
   const when = (at: Date) => formatDateTime(at, settings.timezone);
   const showRevision = history.revisions.length > 1;
+  // Earlier sends, newest first, each with the entries and amounts it had.
+  const older = (
+    await Promise.all(
+      history.revisions
+        .filter((r) => r.revision !== revision.revision)
+        .map((r) => getRevision(report.id, r.revision)),
+    )
+  ).filter((r): r is RevisionDetail => r !== null);
+  const dayOf = (at: Date) => formatDate(todayIn(settings.timezone, at), "es");
 
   return (
     <div className="space-y-6">
@@ -148,7 +89,7 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">{revision.clientName}</h1>
           <Badge className={cn("border-transparent", REPORT_STATUS_STYLES[report.status])}>
-            {(await getTranslations("reports"))(`status.${report.status}`)}
+            {tReports(`status.${report.status}`)}
           </Badge>
           {revision.revision > 1 && (
             <span className="text-sm text-muted-foreground">
@@ -169,6 +110,30 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
           {revision.remindersSent > 0 && <> · {t("remindersSent", { count: revision.remindersSent })}</>}
         </p>
       </div>
+
+      {report.status === "changes_requested" && (
+        <section
+          aria-labelledby="changes-title"
+          className="space-y-3 rounded-lg border border-orange-300 bg-orange-50 p-4 text-orange-950"
+        >
+          <h2 id="changes-title" className="flex items-center gap-2 font-medium">
+            <MessageSquareWarningIcon className="size-4" aria-hidden />
+            {t("changesTitle", {
+              name: revision.decisionByName ?? revision.reviewerName,
+              date: revision.decidedAt ? dayOf(revision.decidedAt) : "",
+            })}
+          </h2>
+          {revision.decisionComment && (
+            <blockquote className="border-l-2 border-orange-300 pl-3 text-base whitespace-pre-line">
+              {revision.decisionComment}
+            </blockquote>
+          )}
+          <Link href={`/reportes/${report.id}/editar`} className={buttonVariants()}>
+            <PencilIcon aria-hidden />
+            {t("editAndResend")}
+          </Link>
+        </section>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {report.status === "sent" && <PendingActions reportId={report.id} />}
@@ -232,6 +197,72 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
           ))}
         </ul>
       </div>
+
+      {older.length > 0 && (
+        <section aria-labelledby="older-title" className="space-y-2">
+          <h2 id="older-title" className="font-medium">
+            {t("olderRevisions")}
+          </h2>
+          {await Promise.all(
+            older.map(async (old) => (
+              <details key={old.id} className="rounded-lg border">
+                <summary className="cursor-pointer p-3 text-sm tabular-nums">
+                  {t("revisionSummary", {
+                    number: old.revision,
+                    date: dayOf(old.sentAt),
+                    hours: toDecimalHours(old.totalMinutes),
+                    total: formatMXN(old.totalMxn),
+                  })}
+                  {(old.status === "approved" || old.status === "changes_requested") && (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      ·{" "}
+                      {t("revisionDecision", {
+                        status: tReports(`status.${old.status}`),
+                        name: old.decisionByName ?? old.reviewerName,
+                      })}
+                    </span>
+                  )}
+                </summary>
+                <div className="space-y-4 border-t p-3">
+                  {old.decisionComment && (
+                    <blockquote className="border-l-2 pl-3 text-sm whitespace-pre-line">
+                      {old.decisionComment}
+                    </blockquote>
+                  )}
+                  <TotalsBreakdown
+                    totals={{
+                      hours: toDecimalHours(old.totalMinutes),
+                      subtotalUsd: old.subtotalUsd,
+                      subtotalMxn: old.subtotalMxn,
+                      ivaMxn: old.ivaMxn,
+                      totalMxn: old.totalMxn,
+                    }}
+                    rateUsd={old.rateUsd}
+                    ivaPercent={old.ivaPercent}
+                    fx={{ rate: old.fxRate, date: old.fxDate, source: old.fxSource }}
+                  />
+                  <ul className="divide-y rounded-lg border">
+                    {old.items.map((item, index) => (
+                      <li key={index} className="space-y-1 p-3">
+                        <p className="text-sm tabular-nums">
+                          <span className="font-semibold">{formatDuration(item.minutes)}</span>
+                          <span className="text-muted-foreground"> · {formatDate(item.workDate, "es")}</span>
+                        </p>
+                        <DescriptionText
+                          text={item.description}
+                          jiraBaseUrl={old.jiraBaseUrl}
+                          className="text-sm"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            )),
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="timeline-title" className="space-y-2">
         <h2 id="timeline-title" className="font-medium">
