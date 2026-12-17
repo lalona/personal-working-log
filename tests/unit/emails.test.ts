@@ -26,6 +26,10 @@ describe("email messages", () => {
   it("has the same email keys in Spanish and English", () => {
     expect(keys(en.email).sort()).toEqual(keys(es.email).sort());
   });
+
+  it("has the same review page keys in Spanish and English", () => {
+    expect(keys(en.review).sort()).toEqual(keys(es.review).sort());
+  });
 });
 
 describe("reportEmail", () => {

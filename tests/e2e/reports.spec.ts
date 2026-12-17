@@ -1,34 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { createClient, createEntry, ownerDate } from "./helpers/reports";
 
 // Uses a client of its own, so the draft never takes entries other tests create.
 
-/** The date in the owner's time zone (the seeded default), as yyyy-MM-dd. */
-function ownerDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(date);
-}
-
-async function createClient(page: Page, name: string) {
-  await page.goto("/clientes/nuevo");
-  await page.getByLabel("Nombre del cliente").fill(name);
-  await page.getByLabel("Nombre del revisor").fill("Ana Revisora");
-  await page.getByLabel("Correo del revisor").fill("ana@example.com");
-  await page.getByLabel("Tarifa por hora (USD)").fill("40");
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page).toHaveURL(/\/clientes$/);
-}
-
-async function createEntry(page: Page, client: string, date: string, description: string) {
-  await page.getByRole("button", { name: "Nueva entrada" }).click();
-  const form = page.getByRole("dialog");
-  await form.getByLabel("Cliente").selectOption({ label: client });
-  await form.getByLabel("Fecha").fill(date);
-  await form.getByRole("button", { name: "+1 h" }).click();
-  await form.getByLabel("Descripción").fill(description);
-  await form.getByRole("button", { name: "Guardar" }).click();
-  await expect(form).toHaveCount(0);
-}
-
 test("create, edit and discard a report draft", async ({ page }, testInfo) => {
+  // A whole report goes through the UI: longer than the default 30 s under the full suite.
+  test.slow();
   const id = `${testInfo.project.name} ${Date.now()}`;
   const client = `Cliente Reportes ${id}`;
   // "Today" and "a week before" always fall in this week and last week.
@@ -100,6 +77,8 @@ test("create, edit and discard a report draft", async ({ page }, testInfo) => {
 });
 
 test("preview and send a report", async ({ page }, testInfo) => {
+  // A whole report goes through the UI: longer than the default 30 s under the full suite.
+  test.slow();
   const id = `${testInfo.project.name} ${Date.now()}`;
   const client = `Cliente Envío ${id}`;
   await createClient(page, client);

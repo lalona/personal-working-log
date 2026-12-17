@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeftIcon, SendIcon } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon, SendIcon } from "lucide-react";
 import { DescriptionText } from "@/components/description-text";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -170,7 +170,20 @@ async function ReportSummary({ report }: { report: ReportDetail }) {
         </p>
       </div>
 
-      {report.status === "sent" && <PendingActions reportId={report.id} />}
+      <div className="flex flex-wrap gap-2">
+        {report.status === "sent" && <PendingActions reportId={report.id} />}
+        {report.status !== "cancelled" && (
+          <a
+            href={`/r/${revision.token}`}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <EyeIcon aria-hidden />
+            {t("viewAsReviewer")}
+          </a>
+        )}
+      </div>
 
       {report.status === "sent" && !revision.emailSentOk && (
         <div
