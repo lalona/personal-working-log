@@ -374,10 +374,10 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 10: Changes requested and new revisions (M)
 
-- [ ] When the report is `changes_requested`, its entries are editable again. The report detail shows the reviewer's comment prominently, with an **Editar y reenviar** button
-- [ ] Add or remove entries (unsent entries of the same client), and edit entries
-- [ ] **Reenviar** uses the same send flow, creating revision N+1 with a **new token and a new FIX**. The old link then shows the "actualizado" message
-- [ ] The timeline shows every revision with its totals, decision and comment
+- [x] When the report is `changes_requested`, its entries are editable again. The report detail shows the reviewer's comment prominently, with an **Editar y reenviar** button
+- [x] Add or remove entries (unsent entries of the same client), and edit entries
+- [x] **Reenviar** uses the same send flow, creating revision N+1 with a **new token and a new FIX**. The old link then shows the "actualizado" message
+- [x] The timeline shows every revision with its totals, decision and comment
 
 **Acceptance:** E2E test: send, request changes, edit an entry, resend, approve. Revision 1 still shows its original entries and amounts.
 

@@ -44,3 +44,11 @@ export function reportStatusesFor(status: EntryStatus): {
     includesNoReport: entryStatus(null) === status,
   };
 }
+
+/**
+ * Reports whose entries the owner can still choose and that can be (re)sent: drafts, and
+ * reports the reviewer sent back with changes requested (requirements §4.10).
+ */
+export function isReportEditable(status: ReportStatus): boolean {
+  return status === "draft" || status === "changes_requested";
+}

@@ -1,14 +1,14 @@
 import { and, asc, count, desc, eq, inArray, isNull, max, min, notInArray, or, sql, sum } from "drizzle-orm";
 import { db } from "@/db/client";
 import { clients, reportRevisionItems, reportRevisions, reports, timeEntries } from "@/db/schema";
-import type { ReportStatus } from "@/domain/entry-status";
+import { isReportEditable, type ReportStatus } from "@/domain/entry-status";
 import type { ReportFilters } from "@/domain/reports";
 
 /** Why a change to a report was refused. The UI shows a Spanish message for each. */
 export type ReportErrorCode =
   /** The report doesn't exist (or was discarded meanwhile). */
   | "notFound"
-  /** Only drafts can change their entries or be discarded. */
+  /** Only drafts (and reports with changes requested) can change their entries or be sent. */
   | "notDraft"
   /** The client doesn't exist or is archived. */
   | "clientNotAvailable"
@@ -62,13 +62,19 @@ function unique(ids: readonly string[]): string[] {
 }
 
 /**
- * Locks the report for the rest of the transaction and checks it's still a draft.
+ * Locks the report for the rest of the transaction and checks its entries can still be
+ * chosen: a draft, or `changes_requested` with `allowChangesRequested` (to edit and resend).
  * Reports are locked before their entries, in the same order as entry edits use.
  */
-export async function lockDraft(tx: Tx, id: string) {
+export async function lockEditable(
+  tx: Tx,
+  id: string,
+  { allowChangesRequested }: { allowChangesRequested: boolean },
+) {
   const [report] = await tx.select().from(reports).where(eq(reports.id, id)).for("update");
   if (!report) throw new ReportError("notFound");
-  if (report.status !== "draft") throw new ReportError("notDraft");
+  const editable = allowChangesRequested ? isReportEditable(report.status) : report.status === "draft";
+  if (!editable) throw new ReportError("notDraft");
   return report;
 }
 
@@ -115,7 +121,7 @@ export async function createDraft({
 }
 
 /**
- * Makes `entryIds` the draft's entries: new ones are added (they must belong to the
+ * Makes `entryIds` the draft's (or a changes-requested report's) entries: new ones are added (they must belong to the
  * report's client and be in no report), missing ones go back to unsent.
  */
 export async function setDraftEntries(reportId: string, entryIds: readonly string[]): Promise<void> {
@@ -123,7 +129,7 @@ export async function setDraftEntries(reportId: string, entryIds: readonly strin
   if (ids.length === 0) throw new ReportError("noEntries");
 
   await db.transaction(async (tx) => {
-    const report = await lockDraft(tx, reportId);
+    const report = await lockEditable(tx, reportId, { allowChangesRequested: true });
     const entries = await tx
       .select({ id: timeEntries.id, clientId: timeEntries.clientId, reportId: timeEntries.reportId })
       .from(timeEntries)
@@ -150,7 +156,8 @@ export async function setDraftEntries(reportId: string, entryIds: readonly strin
 /** Deletes a draft. Its entries go back to unsent. */
 export async function discardDraft(reportId: string): Promise<void> {
   await db.transaction(async (tx) => {
-    await lockDraft(tx, reportId);
+    // Only drafts: a report the reviewer has seen keeps its history.
+    await lockEditable(tx, reportId, { allowChangesRequested: false });
     await tx.update(timeEntries).set({ reportId: null }).where(eq(timeEntries.reportId, reportId));
     await tx.delete(reports).where(eq(reports.id, reportId));
   });
