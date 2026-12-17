@@ -14,6 +14,7 @@ import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 import { createDraftAction } from "../actions";
 import { EntryPicker } from "../entry-picker";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports.newReport");
@@ -31,7 +32,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/report
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       </div>
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-40" />}>
         <NewReportContent searchParams={searchParams} />
       </Suspense>
     </section>

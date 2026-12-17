@@ -8,11 +8,16 @@ export function ownerDate(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(date);
 }
 
-export async function createClient(page: Page, name: string, language: "es" | "en" = "es") {
+export async function createClient(
+  page: Page,
+  name: string,
+  language: "es" | "en" = "es",
+  reviewerEmail = "ana@example.com",
+) {
   await page.goto("/clientes/nuevo");
   await page.getByLabel("Nombre del cliente").fill(name);
   await page.getByLabel("Nombre del revisor").fill("Ana Revisora");
-  await page.getByLabel("Correo del revisor").fill("ana@example.com");
+  await page.getByLabel("Correo del revisor").fill(reviewerEmail);
   await page.getByLabel("Tarifa por hora (USD)").fill("40");
   await page.getByLabel("Idioma de los correos").selectOption(language);
   await page.getByRole("button", { name: "Guardar" }).click();

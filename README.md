@@ -4,7 +4,7 @@ A small web app, in Spanish, for logging the hours I work for my clients with a 
 
 ## Status
 
-Phases 0–11 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate, reports, approval page, changes requested and new revisions, automatic reminders). See the plan for what's next.
+Phases 0–12 of `docs/plan.md` are done (setup, domain logic, database, login, settings and clients, logging, filtering and fast entry of hours, email, exchange rate, reports, approval page, changes requested and new revisions, automatic reminders, end-to-end tests and polish). See the plan for what's next.
 
 ## Run locally
 
@@ -27,7 +27,9 @@ Exchange rate: `FX_PROVIDER=fake` returns a fixed 18.4930. `pnpm fx:check` fetch
 
 Automatic reminders: Vercel Cron calls `GET /api/cron/reminders` once a day (`vercel.json`), sending `Authorization: Bearer $CRON_SECRET`, so set `CRON_SECRET` in Vercel too. To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/reminders`. It answers with how many reminders were sent or failed.
 
-Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`. The app under test never uses Gmail: with `MAIL_TRANSPORT=smtp` it switches to the console transport (stop your own `pnpm dev` first, since a running server is reused as is).
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+
+E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e` with `docker compose up -d` running. It builds the app and runs it with `pnpm start`, as CI does. The app under test always sends its email to Mailpit, whatever `MAIL_TRANSPORT` says, and the tests read the login link, the report email and the owner's notification there. A server already on port 3000 is reused as is, so stop your own `pnpm dev` first. CI runs the same suite on every pull request.
 
 ## Documentation
 

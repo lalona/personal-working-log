@@ -391,11 +391,11 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 12: End-to-end tests and polish (M)
 
-- [ ] Playwright golden path using `MAIL_TRANSPORT=console` (or the Mailpit API) and `FX_PROVIDER=fake`: log in with the magic link from the captured email, create a client, log entries by duration and by start/end, create and send a report, approve as the reviewer, and see the owner's notification
-- [ ] Second E2E path: changes requested, then resend, then approve
-- [ ] Empty states, loading states, Spanish error messages and toasts everywhere
-- [ ] Accessibility pass: labels, focus, contrast, keyboard use of the entry form
-- [ ] Mobile check at 375 px: entries, report detail, approval page
+- [x] Playwright golden path using `MAIL_TRANSPORT=console` (or the Mailpit API) and `FX_PROVIDER=fake`: log in with the magic link from the captured email, create a client, log entries by duration and by start/end, create and send a report, approve as the reviewer, and see the owner's notification
+- [x] Second E2E path: changes requested, then resend, then approve
+- [x] Empty states, loading states, Spanish error messages and toasts everywhere
+- [x] Accessibility pass: labels, focus, contrast, keyboard use of the entry form
+- [x] Mobile check at 375 px: entries, report detail, approval page
 
 **Acceptance:** both E2E paths pass in CI.
 

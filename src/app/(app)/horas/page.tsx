@@ -13,6 +13,7 @@ import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 import { HoursFilters } from "./hours-filters";
 import { HoursView } from "./hours-view";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hours");
@@ -24,7 +25,7 @@ export default async function HoursPage({ searchParams }: PageProps<"/horas">) {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <Suspense fallback={<div className="h-60 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-60" />}>
         <HoursContent searchParams={searchParams} />
       </Suspense>
     </section>

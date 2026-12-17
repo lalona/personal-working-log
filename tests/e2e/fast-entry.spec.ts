@@ -37,6 +37,8 @@ test("new entry from any page: + button on phones, the n shortcut on desktop", a
 });
 
 test("Duplicar and suggestions", async ({ page }, testInfo) => {
+  // Several saves and deletes: it timed out at 30 s under the full parallel suite.
+  test.slow();
   const id = `${testInfo.project.name}${Date.now()}`;
   // A Jira project key no other run uses, so only this test's key can be suggested.
   const key = `${testInfo.project.name === "mobile" ? "M" : "D"}${Date.now()}-17`;

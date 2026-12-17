@@ -475,5 +475,14 @@
   "reviewOwner": {
     "banner": "Vista previa del revisor: así ve esta página {reviewer}. Las acciones están desactivadas y tu visita no cuenta como apertura.",
     "backToReport": "Volver al reporte"
+  },
+  "pageStatus": {
+    "loading": "Cargando…",
+    "notFoundTitle": "No encontramos esta página",
+    "notFoundBody": "El enlace puede estar mal escrito, o lo que buscas ya no existe.",
+    "goHome": "Ir a Horas",
+    "errorTitle": "Algo salió mal",
+    "errorBody": "No pudimos cargar esta página. Intenta de nuevo y, si sigue fallando, recarga la página en unos minutos.",
+    "retry": "Intentar de nuevo"
   }
 }

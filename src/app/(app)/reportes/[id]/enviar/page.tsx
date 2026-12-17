@@ -19,6 +19,7 @@ import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 import { TotalsBreakdown } from "../../totals-breakdown";
 import { SendReportButton } from "./send-report-button";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports.send");
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SendPage({ params, searchParams }: PageProps<"/reportes/[id]/enviar">) {
   return (
-    <Suspense fallback={<div className="h-60 animate-pulse rounded-lg border bg-muted/40" />}>
+    <Suspense fallback={<LoadingBlock className="h-60" />}>
       <SendContent params={params} searchParams={searchParams} />
     </Suspense>
   );
