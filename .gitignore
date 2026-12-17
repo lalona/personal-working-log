@@ -49,3 +49,7 @@ next-env.d.ts
 
 # playwright auth state
 /playwright/.auth/
+.neon
+
+# Vercel CLI project link
+.vercel

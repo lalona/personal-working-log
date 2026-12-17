@@ -31,6 +31,55 @@ Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
 E2E: `pnpm exec playwright install chromium` once, then `pnpm test:e2e` with `docker compose up -d` running. It builds the app and runs it with `pnpm start`, as CI does. The app under test always sends its email to Mailpit, whatever `MAIL_TRANSPORT` says, and the tests read the login link, the report email and the owner's notification there. A server already on port 3000 is reused as is, so stop your own `pnpm dev` first. CI runs the same suite on every pull request.
 
+## Deploy
+
+Production runs on **Vercel** (project `personal-working-log`, https://personal-working-log.vercel.app, the app and the daily cron job) with a **Neon** Postgres database (project `my-personal-log`, branch `production`). Once the GitHub repo is connected to the Vercel project, Vercel deploys `main` on every merge. To deploy by hand from this folder: `vercel deploy --prod` (the Vercel CLI, signed in). `.vercelignore` keeps the local `.env*` files out of the upload: unlike Git, the CLI doesn't read `.gitignore`.
+
+### Environment variables in Vercel
+
+Set these in the Vercel project under **Settings → Environment Variables**, for **Production** only, so preview deployments of other branches never touch the real database or send real email. Mark the secrets as **Secret**. With the CLI: `vercel env add NAME production --sensitive` reads the value from stdin.
+
+| Variable | Production value |
+|---|---|
+| `DATABASE_URL` | Neon's **pooled** connection string (host contains `-pooler`), with `?sslmode=require` |
+| `APP_URL` | The production address, e.g. `https://<project>.vercel.app` (no trailing slash). Links in emails use it |
+| `BETTER_AUTH_SECRET` | A new random string of at least 32 characters, different from the local one |
+| `OWNER_EMAIL` | The owner's email (the only account that can log in) |
+| `MAIL_TRANSPORT` | `smtp` |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | The Gmail account that sends the emails, and its app password |
+| `FX_PROVIDER` | `banxico` |
+| `BANXICO_TOKEN` | The Banxico SIE token |
+| `CRON_SECRET` | A random string of at least 16 characters |
+
+A variable only reaches deployments made after it's saved: after changing one, redeploy (**Deployments → ⋯ → Redeploy**).
+
+### Database: migrations and the owner user
+
+`.env` always points at the local Docker database. Production commands read the Neon connection string from a separate, git-ignored file, `.env.production.local`:
+
+```bash
+# .env.production.local: Neon's direct connection string (host without -pooler)
+DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+```
+
+```bash
+pnpm prod migrate        # apply new migrations to production
+pnpm prod owner:create   # create the owner user (once per database; safe to repeat)
+```
+
+Each command shows the production host, then asks you to type `yes`. Run `pnpm prod migrate` **before** merging a PR that adds a migration (`src/db/migrations`), so the new code never runs against an old schema. For that to be safe, write migrations that only add (new tables, new columns with defaults), so the version still running keeps working.
+
+### After a deploy
+
+- **Cron job:** Vercel → project → **Settings → Cron Jobs** lists `/api/cron/reminders` at `0 15 * * *`. **Run** starts it by hand. Its log shows `{"sent":…,"failed":…}`. From this laptop: `vercel crons ls` lists it, and `.env.production.local` keeps the production `CRON_SECRET` as `PRODUCTION_CRON_SECRET`, to call the route directly.
+- **Login:** open `APP_URL`, enter `OWNER_EMAIL`, and use the link that arrives.
+
+### Rotating secrets
+
+- **Gmail app password:** at https://myaccount.google.com/apppasswords, create a new app password, put it in Vercel as `GMAIL_APP_PASSWORD` and redeploy. Check that email still works (log in, or **Reenviar correo** on a pending report), then delete the old app password in Google. Update your local `.env` too if you use `MAIL_TRANSPORT=smtp` there. Changing the Google account password revokes every app password, so do this afterwards as well.
+- **Banxico token:** request a new token at https://www.banxico.org.mx/SieAPIRest/service/v1/token, put it in Vercel as `BANXICO_TOKEN` and redeploy. Check it locally with `pnpm fx:check` (set the new token in `.env` first). The old token keeps working until Banxico disables it.
+- **`CRON_SECRET` or `BETTER_AUTH_SECRET`:** replace the value in Vercel and redeploy. A new `BETTER_AUTH_SECRET` signs every device out, so you log in again everywhere.
+
 ## Documentation
 
 | Doc | What it holds |

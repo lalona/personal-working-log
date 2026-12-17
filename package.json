@@ -19,6 +19,7 @@
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
     "auth:generate": "auth generate --config src/lib/auth.ts --output src/db/auth-schema.ts --yes && prettier --write src/db/auth-schema.ts",
     "owner:create": "tsx --env-file-if-exists=.env scripts/owner-create.ts",
+    "prod": "tsx scripts/production.ts",
     "email:test": "tsx --env-file-if-exists=.env scripts/email-test.ts",
     "fx:check": "tsx --env-file-if-exists=.env scripts/fx-check.ts"
   },

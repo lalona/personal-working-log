@@ -1,0 +1,12 @@
+# Files `vercel deploy` must never upload. Unlike Git, the Vercel CLI doesn't read
+# .gitignore: without this file it would send the local secrets along with the code.
+.env*
+!.env.example
+.neon
+.vercel
+node_modules
+.next
+playwright
+playwright-report
+test-results
+coverage
