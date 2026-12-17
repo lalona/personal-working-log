@@ -10,6 +10,7 @@ import { listDevices } from "@/server/devices";
 import { getSettings } from "@/server/settings";
 import { requireOwnerSession } from "@/server/session";
 import { signOutDeviceAction, signOutOtherDevicesAction } from "./actions";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("devices");
@@ -32,7 +33,7 @@ export default async function DevicesPage() {
         <p className="text-muted-foreground">{t("description")}</p>
       </div>
       {/* Reads the session, so it streams in on every request and navigation. */}
-      <Suspense fallback={<div className="h-24 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-24" />}>
         <DeviceList />
       </Suspense>
     </section>

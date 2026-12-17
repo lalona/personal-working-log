@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { getReport } from "@/server/reports";
 import { requireOwnerSession } from "@/server/session";
 import { EditEntries } from "../edit-entries";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports.detail");
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "Editar y reenviar": choose the entries of a report the reviewer sent back. */
 export default function EditReportPage({ params }: PageProps<"/reportes/[id]/editar">) {
   return (
-    <Suspense fallback={<div className="h-60 animate-pulse rounded-lg border bg-muted/40" />}>
+    <Suspense fallback={<LoadingBlock className="h-60" />}>
       <EditContent params={params} />
     </Suspense>
   );

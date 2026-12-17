@@ -7,6 +7,7 @@ import { getEnv } from "@/env";
 import { getSettings } from "@/server/settings";
 import { requireOwnerSession } from "@/server/session";
 import { SettingsForm } from "./settings-form";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -26,7 +27,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-96" />}>
         <SettingsContent />
       </Suspense>
       <Link

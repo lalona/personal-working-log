@@ -13,28 +13,20 @@ function clientIp() {
 }
 
 /**
- * The app under test never sends real email: with MAIL_TRANSPORT=smtp in .env it uses the
- * console transport instead (Mailpit stays Mailpit). Reports are emailed to their reviewer,
- * so a test that sends one would otherwise reach a real inbox. A server you started
- * yourself is reused as is, so stop your own `pnpm dev` first if it uses smtp.
+ * The app under test never sends real email: it always uses Mailpit (from docker-compose.yml
+ * locally, a service in CI), whatever MAIL_TRANSPORT says in .env. Reports are emailed to
+ * their reviewer, so a test that sends one would otherwise reach a real inbox, and the
+ * golden path reads the login link, the report email and the owner's notification there.
+ * A server you started yourself is reused as is, so stop your own `pnpm dev` first.
  */
-function e2eMailTransport(): "mailpit" | "console" {
-  try {
-    process.loadEnvFile(".env");
-  } catch {
-    // CI sets the variables directly.
-  }
-  return process.env.MAIL_TRANSPORT === "mailpit" ? "mailpit" : "console";
-}
-
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
-  // Every test shares one `pnpm dev` server, which compiles routes on first use: under the
-  // full parallel suite, a save plus refresh can take longer than the default 5 s.
+  // Every test shares one server: under the full parallel suite, a save plus refresh can
+  // take longer than the default 5 s.
   expect: { timeout: 10_000 },
   // The tests are bound by that one server, not by the browser: more workers only add
   // contention and flaky timeouts.
@@ -58,11 +50,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI ? "pnpm build && pnpm start" : "pnpm dev",
+    // A production build, as in CI: `pnpm dev` compiles each route on first use, and under
+    // the full parallel suite that made tests time out at random.
+    command: "pnpm build && pnpm start",
     url: `${baseURL}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     // Variables already set win over .env in Next.js, so this overrides MAIL_TRANSPORT.
-    env: { MAIL_TRANSPORT: e2eMailTransport() },
+    env: { MAIL_TRANSPORT: "mailpit" },
   },
 });

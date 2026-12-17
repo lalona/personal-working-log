@@ -10,6 +10,7 @@ import { formatUSD } from "@/domain/format";
 import { listClients, type Client } from "@/server/clients";
 import { requireOwnerSession } from "@/server/session";
 import { setClientArchivedAction } from "./actions";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("clients");
@@ -27,7 +28,7 @@ export default async function ClientsPage() {
           {t("new")}
         </Link>
       </div>
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-40" />}>
         <ClientLists />
       </Suspense>
     </section>

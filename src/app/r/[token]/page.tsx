@@ -13,6 +13,7 @@ import { getSettings } from "@/server/settings";
 import type { RevisionDetail } from "@/server/reports";
 import { DecisionForm, type DecisionLabels } from "./decision-form";
 import { ReviewDetails } from "./review-details";
+import { LoadingBlock } from "@/components/loading-block";
 
 // One lookup per request, shared by the metadata and the page.
 const loadState = cache(getReviewState);
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
 
 export default function ReviewPage({ params }: PageProps<"/r/[token]">) {
   return (
-    <Suspense fallback={<div className="h-80 animate-pulse rounded-lg border bg-muted/40" />}>
+    <Suspense fallback={<LoadingBlock className="h-80" />}>
       <ReviewContent params={params} />
     </Suspense>
   );

@@ -18,6 +18,7 @@ import { listReports, type ReportListItem } from "@/server/reports";
 import { requireOwnerSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 import { REPORT_STATUS_STYLES, selectClass } from "./report-status";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports");
@@ -35,7 +36,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reportes
           {t("new")}
         </Link>
       </div>
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-40" />}>
         <ReportsContent searchParams={searchParams} />
       </Suspense>
     </section>

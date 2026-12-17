@@ -22,6 +22,7 @@ import { TotalsBreakdown } from "../totals-breakdown";
 import { EditEntries } from "./edit-entries";
 import { PendingActions } from "./pending-actions";
 import { RetryEmailButton } from "./retry-email-button";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reports");
@@ -36,7 +37,7 @@ export default async function ReportPage({ params }: PageProps<"/reportes/[id]">
         <ArrowLeftIcon aria-hidden />
         {t("backToList")}
       </Link>
-      <Suspense fallback={<div className="h-60 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-60" />}>
         <ReportContent params={params} />
       </Suspense>
     </section>

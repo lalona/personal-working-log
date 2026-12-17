@@ -9,6 +9,7 @@ import { getClient } from "@/server/clients";
 import { requireOwnerSession } from "@/server/session";
 import { updateClientAction } from "../actions";
 import { ClientForm } from "../client-form";
+import { LoadingBlock } from "@/components/loading-block";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("clients");
@@ -29,7 +30,7 @@ export default async function EditClientPage({ params }: PageProps<"/clientes/[i
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
       </div>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-lg border bg-muted/40" />}>
+      <Suspense fallback={<LoadingBlock className="h-96" />}>
         <EditClientForm params={params} />
       </Suspense>
     </section>
