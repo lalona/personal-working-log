@@ -37,7 +37,7 @@ Production runs on **Vercel** (project `personal-working-log`, https://personal-
 
 ### Environment variables in Vercel
 
-Set these in the Vercel project under **Settings → Environment Variables**, for **Production** only, so nothing but production touches the real database or sends real email. Vercel builds only production: `ignoreCommand` in `vercel.json` skips preview builds of other branches, which CI tests instead. Mark the secrets as **Secret**. With the CLI: `vercel env add NAME production --sensitive` reads the value from stdin.
+Set these in the Vercel project under **Settings → Environment Variables**, for **Production** only, so nothing but production touches the real database or sends real email. Vercel deploys only `main`: `git.deploymentEnabled` in `vercel.json` turns off deployments of other branches, which CI tests instead. Mark the secrets as **Secret**. With the CLI: `vercel env add NAME production --sensitive` reads the value from stdin.
 
 | Variable | Production value |
 |---|---|
