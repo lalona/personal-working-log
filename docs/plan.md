@@ -412,22 +412,24 @@ Ships as three PRs (D18). Each part ends with lint, typecheck, test and build pa
 
 ### Phase 14: Requirements check (S)
 
-- [ ] Go through every section of `requirements.md` and tick it here, linking the test or manual check that proves it:
+- [x] Go through every section of `requirements.md` and tick it here, linking the test or manual check that proves it:
 
 | Requirement | Proven by |
 |---|---|
-| §4.1 Login and remembered devices | |
-| §4.2 Clients | |
-| §4.3 Time entries (chunks, start/end rounding, Jira, fast entry, locking) | |
-| §4.4 Reports (snapshot, FIX, manual FX, resend, cancel) | |
-| §4.5 Amount calculation | |
-| §4.6 Email to reviewer | |
-| §4.7 Approval page | |
-| §4.8 Reminders | |
-| §4.9 Owner notifications | |
-| §4.10 Changes requested → new revision | |
-| §4.11 Settings | |
-| §7 Non-functional (exact money, security, mobile, Spanish) | |
+| ✅ §4.1 Login and remembered devices | Magic link, owner-only, 15-minute single-use links, rate limit, 90 rolling days, device list and sign-out: [integration/auth.test.ts](../tests/integration/auth.test.ts), [unit/user-agent.test.ts](../tests/unit/user-agent.test.ts), [e2e/login.spec.ts](../tests/e2e/login.spec.ts), [e2e/devices.spec.ts](../tests/e2e/devices.spec.ts). Emailed link through Mailpit: [e2e/golden-path.spec.ts](../tests/e2e/golden-path.spec.ts). Manual: smoke test on phone and laptop in production (Phase 13) |
+| ✅ §4.2 Clients | Fields, validation, archive and unarchive: [unit/forms.test.ts](../tests/unit/forms.test.ts), [integration/settings-clients.test.ts](../tests/integration/settings-clients.test.ts), [e2e/clients.spec.ts](../tests/e2e/clients.spec.ts). Archived clients refused for entries: [integration/entries.test.ts](../tests/integration/entries.test.ts). Money kept exact: [integration/schema.test.ts](../tests/integration/schema.test.ts) |
+| ✅ §4.3 Time entries (chunks, start/end rounding, Jira, fast entry, locking) | Rounding and display: [unit/duration.test.ts](../tests/unit/duration.test.ts), [unit/format.test.ts](../tests/unit/format.test.ts). Chunks in three taps, start/end with the exact time shown, Jira links and the entry's ticket list: [e2e/hours.spec.ts](../tests/e2e/hours.spec.ts). Jira keys: [unit/jira.test.ts](../tests/unit/jira.test.ts). Fast entry: [e2e/fast-entry.spec.ts](../tests/e2e/fast-entry.spec.ts), [unit/suggestions.test.ts](../tests/unit/suggestions.test.ts), `duplicateDay` in [integration/entries.test.ts](../tests/integration/entries.test.ts). Filters and statuses: [unit/entry-filters.test.ts](../tests/unit/entry-filters.test.ts), [unit/entry-status.test.ts](../tests/unit/entry-status.test.ts), [e2e/hours-filters.spec.ts](../tests/e2e/hours-filters.spec.ts). Locking: [integration/entries.test.ts](../tests/integration/entries.test.ts), [integration/report-send.test.ts](../tests/integration/report-send.test.ts). Calendar dates and "today": [unit/dates.test.ts](../tests/unit/dates.test.ts), [integration/schema.test.ts](../tests/integration/schema.test.ts) |
+| ✅ §4.4 Reports (snapshot, FIX, manual FX, resend, cancel) | Drafts, quick ranges, one active report per entry: [unit/reports.test.ts](../tests/unit/reports.test.ts), [integration/reports.test.ts](../tests/integration/reports.test.ts), [e2e/reports.spec.ts](../tests/e2e/reports.spec.ts). Preview, snapshot, FIX, manual rate, locking, sending once: [integration/report-send.test.ts](../tests/integration/report-send.test.ts), [unit/fx.test.ts](../tests/unit/fx.test.ts), [unit/fx-rate.test.ts](../tests/unit/fx-rate.test.ts). Resend, reminder, cancel: [integration/report-followup.test.ts](../tests/integration/report-followup.test.ts), [e2e/reports.spec.ts](../tests/e2e/reports.spec.ts). Manual: the real Banxico FIX in the production smoke test |
+| ✅ §4.5 Amount calculation | The §4.5 example, half-up rounding at each step, no floating-point error: [unit/money.test.ts](../tests/unit/money.test.ts). Saved totals: [integration/report-send.test.ts](../tests/integration/report-send.test.ts). 4 decimals kept: [integration/schema.test.ts](../tests/integration/schema.test.ts) |
+| ✅ §4.6 Email to reviewer | Subject, breakdown, hours per ticket, link, es/en, escaping: [unit/emails.test.ts](../tests/unit/emails.test.ts), [integration/report-send.test.ts](../tests/integration/report-send.test.ts). Through Mailpit with both versions: [integration/mailer.test.ts](../tests/integration/mailer.test.ts), [e2e/golden-path.spec.ts](../tests/e2e/golden-path.spec.ts). Manual: arrived from the owner's Gmail in the production smoke test; templates at 375 px on `/dev/emails` |
+| ✅ §4.7 Approval page | Language, details, approve with typed name (IP and user agent saved), changes with required comment, read-only after, one decision, invalid link message: [unit/decision.test.ts](../tests/unit/decision.test.ts), [integration/review.test.ts](../tests/integration/review.test.ts), [e2e/review.spec.ts](../tests/e2e/review.spec.ts) |
+| ✅ §4.8 Reminders | Automatic after the configured days, once, never twice, retried after a failure; protected cron route: [integration/reminders.test.ts](../tests/integration/reminders.test.ts). By hand: [integration/report-followup.test.ts](../tests/integration/report-followup.test.ts). Email history: [unit/timeline.test.ts](../tests/unit/timeline.test.ts). Manual: cron listed in Vercel (Phase 13) |
+| ✅ §4.9 Owner notifications | Email to the owner with name and comment: [integration/review.test.ts](../tests/integration/review.test.ts), [unit/emails.test.ts](../tests/unit/emails.test.ts), read from Mailpit in [e2e/golden-path.spec.ts](../tests/e2e/golden-path.spec.ts). Manual: arrived in the production smoke test |
+| ✅ §4.10 Changes requested → new revision | Editable again, revision 2 with a new token and rate, revision 1 intact, old link says it was updated: [integration/revisions.test.ts](../tests/integration/revisions.test.ts), [e2e/revisions.spec.ts](../tests/e2e/revisions.spec.ts) |
+| ✅ §4.11 Settings | [integration/settings-clients.test.ts](../tests/integration/settings-clients.test.ts), [e2e/clients.spec.ts](../tests/e2e/clients.spec.ts) (settings form), reminder days in [integration/reminders.test.ts](../tests/integration/reminders.test.ts), devices as in §4.1 |
+| ✅ §7 Non-functional (exact money, security, mobile, Spanish) | Exact money: [unit/money.test.ts](../tests/unit/money.test.ts). Owner-only pages: [e2e/login.spec.ts](../tests/e2e/login.spec.ts), [integration/auth.test.ts](../tests/integration/auth.test.ts). Random tokens: [unit/tokens.test.ts](../tests/unit/tokens.test.ts). One decision per revision: [integration/review.test.ts](../tests/integration/review.test.ts). Secrets validated without echoing them: [unit/env.test.ts](../tests/unit/env.test.ts). Mobile: [e2e/mobile-375.spec.ts](../tests/e2e/mobile-375.spec.ts), three taps in [e2e/hours.spec.ts](../tests/e2e/hours.spec.ts). Spanish and translations: [unit/emails.test.ts](../tests/unit/emails.test.ts) (key parity), [e2e/shell.spec.ts](../tests/e2e/shell.spec.ts). Accessibility: [e2e/accessibility.spec.ts](../tests/e2e/accessibility.spec.ts). Banxico SF43718: [unit/fx.test.ts](../tests/unit/fx.test.ts) |
+
+One gap was found and fixed: §4.3 asks for the list of tickets next to each entry. The hours list linked the keys inside the description but didn't list them; it now shows them as chips under it.
 
 ---
 
