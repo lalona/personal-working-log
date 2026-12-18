@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CopyIcon, CopyPlusIcon, LockIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { DescriptionText } from "@/components/description-text";
+import { extractJiraKeys } from "@/domain/jira";
 import {
   clearNewEntryRequest,
   getNewEntryRequest,
@@ -180,6 +181,7 @@ export function HoursView({
                       jiraBaseUrl={entry.jiraBaseUrl}
                       className="text-sm"
                     />
+                    <EntryTickets description={entry.description} label={t("entryTickets")} />
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger
@@ -310,5 +312,20 @@ function DuplicateYesterdayDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The tickets an entry mentions (requirements §4.3), as chips under its description. */
+function EntryTickets({ description, label }: { description: string; label: string }) {
+  const keys = extractJiraKeys(description);
+  if (keys.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-label={label}>
+      {keys.map((key) => (
+        <li key={key}>
+          <Badge variant="secondary">{key}</Badge>
+        </li>
+      ))}
+    </ul>
   );
 }

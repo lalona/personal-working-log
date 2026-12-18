@@ -43,6 +43,7 @@
     "yesterday": "Ayer",
     "dayTotal": "{duration} · {hours} h",
     "entryActions": "Acciones de la entrada",
+    "entryTickets": "Tickets de la entrada",
     "edit": "Editar",
     "delete": "Eliminar",
     "locked": "En un reporte enviado: ya no se puede cambiar.",

@@ -41,6 +41,8 @@ test("start/end entry: preview, Jira link, edit and delete", async ({ page }, te
   await expect(link).toHaveAttribute("href", "https://acme.atlassian.net/browse/ABC-123");
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noreferrer");
+  // The tickets it mentions, listed next to the entry (requirements §4.3).
+  await expect(row.getByRole("list", { name: "Tickets de la entrada" })).toHaveText("ABC-123");
 
   // Edit: the form opens in start/end mode with the saved times.
   await row.getByRole("button", { name: "Acciones de la entrada" }).click();
